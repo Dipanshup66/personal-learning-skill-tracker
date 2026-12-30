@@ -588,6 +588,13 @@ details.plat-acc summary::-webkit-details-marker{display:none}
  .plat-banner.big{height:140px;font-size:30px}
  .qa-lbl{display:none}
 }
+/* Mobile bottom nav icons (fix: home-redesign hid .ico) */
+body.home-redesign .mobilebar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;border-radius:14px;min-height:52px}
+body.home-redesign .mobilebar a .ico{display:grid!important;place-items:center;line-height:0}
+body.home-redesign .mobilebar a .ico svg{width:22px;height:22px;stroke-width:1.8}
+body.home-redesign .mobilebar a .lbl{font-size:11px;font-weight:700;line-height:1}
+body.home-redesign .mobilebar a.active{color:#04122B;background:linear-gradient(90deg,#2E7CF6,#22C3EE)}
+body.home-redesign .mobilebar a.active .ico svg{stroke-width:2.2}
 </style>
 </head>
 <body>
@@ -780,7 +787,7 @@ function renderNav(){
   $("nav").innerHTML=NAV.map(([sec,items])=>`<div class="sec">${sec}</div>`+items.map(([id,ico,lbl])=>
     `<a href="#${id}" class="${route===id?"active":""}"><span class="ico">${icon(ico)}</span><span class="lbl">${lbl}</span>${counts[id]?`<span class="cnt">${counts[id]}</span>`:""}</a>`).join("")).join("");
   $("mobilebar").innerHTML=[["dashboard","dashboard","Home"],["courses","play","Courses"],["skills","skills","Skills"],["revision","revision","Revision"],["mylearning","learning","Learning"]].map(([id,ico,lbl])=>
-    `<a href="#${id}" class="${route===id?"active":""}"><span class="ico">${icon(ico)}</span>${lbl}</a>`).join("");
+    `<a href="#${id}" class="${route===id?"active":""}" aria-label="${lbl}"><span class="ico">${icon(ico,22)}</span><span class="lbl">${lbl}</span></a>`).join("");
   const nb=dueTopics().length;$("notifBadge").style.display=nb?"grid":"none";$("notifBadge").textContent=nb;
 }
 function go(){const h=location.hash.replace("#","")||"dashboard";const [r,a]=h.split("/");route=TITLES[r]?r:"dashboard";routeArg=a||"";
@@ -3354,7 +3361,7 @@ renderNav=function(){
   $("nav").innerHTML=NAV.map(([sec,items])=>`<div class="sec">${sec}</div>`+items.map(([id,ico,lbl])=>
     `<a href="#${id}" class="${route===id||(id==="explore"&&(route==="courses"||route==="course"))?"active":""}"><span class="ico">${icon(ico)}</span><span class="lbl">${lbl}</span>${counts[id]?`<span class="cnt">${counts[id]}</span>`:""}</a>`).join("")).join("");
   $("mobilebar").innerHTML=[["dashboard","dashboard","Home"],["explore","explore","Courses"],["practice","practice","Practice"],["roadmap","roadmap","Roadmap"],["mylearning","learning","Learning"]].map(([id,ico,lbl])=>
-    `<a href="#${id}" class="${route===id?"active":""}"><span class="ico">${icon(ico)}</span>${lbl}</a>`).join("");
+    `<a href="#${id}" class="${route===id?"active":""}" aria-label="${lbl}"><span class="ico">${icon(ico,22)}</span><span class="lbl">${lbl}</span></a>`).join("");
   const nb=dueTopics().length;$("notifBadge").style.display=nb?"grid":"none";$("notifBadge").textContent=nb;
 };
 /* theme: dark default, toggle works */
