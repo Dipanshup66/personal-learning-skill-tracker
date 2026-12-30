@@ -8,3 +8,4 @@ if(!s.includes('--bg:#FFFFFF'))throw new Error('white bg missing');
 if(!s.includes('class="course-pct"'))throw new Error('big course % missing');
 console.log('PASS contrast white: all pairs >= 4.5:1');
 if(!s.includes('Dashboard first card (plat-hero'))throw new Error('dashboard hero visibility fix missing');
+if(!s.includes('Header/topbar icons visibility fix'))throw new Error('topbar icon fix missing');
