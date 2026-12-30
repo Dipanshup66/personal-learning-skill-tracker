@@ -257,7 +257,7 @@ function seedFrom(rows){
   const oop=topics.find(t=>t.name==="OOPs concepts");
   if(oop)["Inheritance","Polymorphism","Abstraction","Encapsulation"].forEach(n=>{const t=topics.find(x=>x.name===n&&x.skill==="Java");if(t)t.parent=oop.id;});
   const courses=rows.courses.map(c=>({id:"cs"+c[0],skill:c[1],title:c[2],provider:c[3],kind:c[4],level:c[5],status:c[6]||"planned",url:c[7]||"",why:c[8]||""}));
-  return {skills,topics,courses,logs:[],notes:[],revisions:[],quizScores:[],activity:[],
+  return {skills,topics,courses,logs:[],notes:[],revisions:[],quizScores:[],activity:[],deleted:{skills:[],topics:[],courses:[]},
     settings:{name:"Dipanshu",dailyGoal:60,theme:"dark"}};
 }
 let S;
@@ -266,12 +266,18 @@ function normalizeState(){
   const seed=seedFrom(FALLBACK);
   if(!S||typeof S!=="object")S=seed;
   ["skills","topics","courses","logs","notes","revisions","quizScores","activity"].forEach(k=>{if(!Array.isArray(S[k]))S[k]=seed[k]||[];});
+  if(!S.deleted||typeof S.deleted!=="object")S.deleted={skills:[],topics:[],courses:[]};
+  ["skills","topics","courses"].forEach(k=>{if(!Array.isArray(S.deleted[k]))S.deleted[k]=[];});
+  const del={skills:new Set(S.deleted.skills),topics:new Set(S.deleted.topics),courses:new Set(S.deleted.courses)};
+  S.skills=S.skills.filter(x=>!del.skills.has(x.id));
+  S.topics=S.topics.filter(x=>!del.topics.has(x.id));
+  S.courses=S.courses.filter(x=>!del.courses.has(x.id));
   if(!S.settings||typeof S.settings!=="object")S.settings=seed.settings;
   S.settings={...seed.settings,...S.settings};
   // Purana/corrupt local data ho to fallback ke missing skill/topic/course wapas jodo (Java kabhi gayab nahi)
-  seed.skills.forEach(x=>{if(!S.skills.some(y=>y.name===x.name))S.skills.push(x);});
-  seed.topics.forEach(x=>{if(!S.topics.some(y=>y.name===x.name&&y.skill===x.skill))S.topics.push(x);});
-  seed.courses.forEach(x=>{if(!S.courses.some(y=>y.title===x.title&&y.skill===x.skill))S.courses.push(x);});
+  seed.skills.forEach(x=>{if(!del.skills.has(x.id)&&!S.skills.some(y=>y.id===x.id||y.name===x.name))S.skills.push(x);});
+  seed.topics.forEach(x=>{if(!del.topics.has(x.id)&&!S.topics.some(y=>y.id===x.id||(y.name===x.name&&y.skill===x.skill)))S.topics.push(x);});
+  seed.courses.forEach(x=>{if(!del.courses.has(x.id)&&!S.courses.some(y=>y.id===x.id||(y.title===x.title&&y.skill===x.skill)))S.courses.push(x);});
   // Java hamesha pehle
   const rank=n=>{const i=["Java","SQL","Git & GitHub","Spring Boot","REST APIs","Hibernate / JPA","Spring Security","JavaScript / TypeScript","React","Angular","Docker","Microservices"].indexOf(n);return i<0?99:i;};
   S.skills.sort((a,b)=>rank(a.name)-rank(b.name)||String(a.name).localeCompare(String(b.name)));
@@ -370,17 +376,74 @@ async function fetchSheet(name){const u=`https://docs.google.com/spreadsheets/d/
   if(!r.ok)throw new Error(r.status);const t=await r.text();
   const j=JSON.parse(t.substring(t.indexOf("{"),t.lastIndexOf("}")+1));
   return j.table.rows.map(row=>(row.c||[]).map(c=>c?(c.f??c.v??""):"")).filter(r=>r.some(x=>String(x).trim()!==""));}
+
+// MERGE_START
+/* Sheet sync merge (Task 1): sheet updates ONLY base fields.
+   Local progress is never overwritten. Matching is by stable ID
+   (sk<sheetId> / tp<sheetId> / cs<sheetId>); name+skill is only a
+   legacy fallback for pre-ID local rows. User-added rows (IDs not in
+   sheet) are kept. Deleted rows stay deleted via S.deleted tombstones. */
+const TOPIC_LOCAL_FIELDS=["status","knowledge","practical","confidence","theory","realProject","interview","lastStudied","nextRevision","notes","resources","parent"];
+function mergeSheetData(local,fresh){
+  const out=Object.assign({},local);
+  const deleted={skills:[...(local.deleted?.skills||[])],topics:[...(local.deleted?.topics||[])],courses:[...(local.deleted?.courses||[])]};
+  out.deleted=deleted;
+  const del={skills:new Set(deleted.skills),topics:new Set(deleted.topics),courses:new Set(deleted.courses)};
+
+  // Skills: base = name, cat, desc (desc only if sheet has one)
+  const localSkillById=new Map((local.skills||[]).map(x=>[x.id,x]));
+  const seenSkills=new Set();out.skills=[];
+  (fresh.skills||[]).forEach(fs=>{
+    if(del.skills.has(fs.id))return;
+    const ls=localSkillById.get(fs.id)||(local.skills||[]).find(x=>x.name===fs.name);
+    seenSkills.add(ls?ls.id:fs.id);
+    out.skills.push(ls?Object.assign({},ls,{id:fs.id,name:fs.name,cat:fs.cat||ls.cat,desc:fs.desc||ls.desc||""}):Object.assign({},fs));
+  });
+  (local.skills||[]).forEach(ls=>{if(!seenSkills.has(ls.id)&&!del.skills.has(ls.id))out.skills.push(Object.assign({},ls));});
+
+  // Topics: base = name, skill (+desc if sheet provides); progress always local
+  const localTopicById=new Map((local.topics||[]).map(x=>[x.id,x]));
+  const seenTopics=new Set();out.topics=[];
+  (fresh.topics||[]).forEach(ft=>{
+    if(del.topics.has(ft.id))return;
+    const lt=localTopicById.get(ft.id)||(local.topics||[]).find(x=>x.name===ft.name&&x.skill===ft.skill);
+    if(!lt){out.topics.push(Object.assign({},ft));return;}
+    seenTopics.add(lt.id);
+    const merged=Object.assign({},lt,{id:ft.id,name:ft.name,skill:ft.skill});
+    if(ft.desc)merged.desc=ft.desc;
+    TOPIC_LOCAL_FIELDS.forEach(k=>{if(k in lt)merged[k]=lt[k];});
+    out.topics.push(merged);
+  });
+  (local.topics||[]).forEach(lt=>{if(!seenTopics.has(lt.id)&&!del.topics.has(lt.id))out.topics.push(Object.assign({},lt));});
+
+  // Courses: base = skill,title,provider,kind,level,url,why; status is local progress
+  const localCourseById=new Map((local.courses||[]).map(x=>[x.id,x]));
+  const seenCourses=new Set();out.courses=[];
+  (fresh.courses||[]).forEach(fc=>{
+    if(del.courses.has(fc.id))return;
+    const lc=localCourseById.get(fc.id)||(local.courses||[]).find(x=>x.title===fc.title&&x.skill===fc.skill);
+    if(!lc){out.courses.push(Object.assign({},fc));return;}
+    seenCourses.add(lc.id);
+    out.courses.push(Object.assign({},lc,{id:fc.id,skill:fc.skill,title:fc.title,provider:fc.provider,kind:fc.kind,level:fc.level,url:fc.url||"",why:fc.why||"",status:lc.status||fc.status||"planned"}));
+  });
+  (local.courses||[]).forEach(lc=>{if(!seenCourses.has(lc.id)&&!del.courses.has(lc.id))out.courses.push(Object.assign({},lc));});
+
+  // Everything else local-only, untouched
+  ["logs","notes","revisions","quizScores","activity","settings"].forEach(k=>{out[k]=local[k];});
+  return out;
+}
+function markDeleted(kind,ids){
+  if(!S.deleted)S.deleted={skills:[],topics:[],courses:[]};
+  ids.forEach(id=>{if(id&&!S.deleted[kind].includes(id))S.deleted[kind].push(id);});
+}
+// MERGE_END
 async function syncSheet(manual){
   try{
     const [sk,tp,cs]=await Promise.all([fetchSheet("Skills"),fetchSheet("Topics"),fetchSheet("Courses")]);
     if(tp.length<5)throw new Error("empty");
     const fresh=seedFrom({skills:sk.slice(1),topics:tp.slice(1),courses:cs.slice(1)});
     if(fresh.skills.length<5||!fresh.skills.some(x=>x.name==="Java")||fresh.topics.length<20)throw new Error("invalid sheet data");
-    // merge: sheet wins for base fields, local assessment kept by topic name+skill
-    fresh.topics.forEach(ft=>{const lt=S.topics.find(t=>t.name===ft.name&&t.skill===ft.skill);
-      if(lt&&lt.confidence)Object.assign(ft,{confidence:lt.confidence,theory:lt.theory,realProject:lt.realProject,interview:lt.interview,lastStudied:lt.lastStudied,parent:lt.parent});});
-    const keep={logs:S.logs,notes:S.notes,revisions:S.revisions,quizScores:S.quizScores,activity:S.activity,settings:S.settings};
-    S=Object.assign(fresh,keep);normalizeState();save();
+    S=mergeSheetData(S,fresh);normalizeState();save();
     $("src").textContent="Live data · Google Sheet";$("srcDot").classList.add("live");
     if(manual){toast("Google Sheet se data sync ho gaya");go();}
   }catch(e){$("src").textContent="Saved data (local)";if(manual)toast("Sheet sync nahi hua — saved data dikh raha hai","warn");}
@@ -585,6 +648,7 @@ function editSkill(id){const s=S.skills.find(x=>x.id===id);if(!s)return;
     act(`Skill edit ki: ${v.name}`);save();toast("Skill update ho gayi");go();});}
 function deleteSkill(id){const s=S.skills.find(x=>x.id===id);if(!s)return;
   confirmBox("Skill delete karein?",`"${s.name}" aur uske ${skillTopics(s.name).length} topics delete ho jayenge. Ye wapas nahi aayega.`,()=>{
+    markDeleted("skills",[id]);markDeleted("topics",S.topics.filter(t=>t.skill===s.name).map(t=>t.id));
     S.skills=S.skills.filter(x=>x.id!==id);S.topics=S.topics.filter(t=>t.skill!==s.name);
     act(`Skill delete ki: ${s.name}`);save();toast("Skill delete ho gayi","warn");go();});}
 function addTopic(skill,parent){
@@ -595,6 +659,7 @@ function addTopic(skill,parent){
     act(`Topic add kiya: ${v.name} (${skill})`);save();toast("Topic add ho gaya");go();});}
 function deleteTopic(id){const t=S.topics.find(x=>x.id===id);if(!t)return;
   confirmBox("Topic delete karein?",`"${t.name}" delete ho jayega.`,()=>{
+    markDeleted("topics",S.topics.filter(x=>x.id===id||x.parent===id).map(x=>x.id));
     S.topics=S.topics.filter(x=>x.id!==id&&x.parent!==id);act(`Topic delete kiya: ${t.name}`);save();toast("Topic delete ho gaya","warn");go();});}
 
 /* ===== Deep Topic Guides / Kaise karein ===== */
