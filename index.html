@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <meta name="description" content="Track what you learned, how deeply you understand it, practical experience, weak areas and progress over time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#111318;--sidebar:#17191F;--card:#1C1F26;--card2:#22262F;--line:#2A2D35;--accent:#8B83F6;--accent2:#7A71E8;--success:#4CAF82;--warning:#C9A227;--danger:#D96C6C;--text:#ECEEF2;--muted:#9297A2;--input:#17191F;--shadow:0 8px 24px rgba(0,0,0,.32);--radius:8px}
 [data-theme="light"]{--bg:#FAFAFB;--sidebar:#F4F4F6;--card:#FFFFFF;--card2:#F1F1F4;--line:#E3E4E8;--text:#1B1D22;--muted:#6B707A;--input:#FFFFFF;--shadow:0 8px 24px rgba(20,22,28,.08)}
@@ -197,6 +197,102 @@ code.snip{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;ba
 .guide-code{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
 .guide-code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--card2);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
 .guide-code pre{margin:0;padding:12px;overflow-x:auto;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.55;background:var(--input);color:var(--text);white-space:pre}
+
+/* ===== Home redesign (dashboard only; scoped so other pages unchanged) ===== */
+body.home-redesign{--bg:#020817;--sidebar:#0E1833;--card:#0E1833;--card2:#0A1228;--line:rgba(138,148,176,.22);--accent:#0049FF;--accent2:#0049FF;--text:#FFFFFF;--muted:#8A94B0;--input:#0A1228;--shadow:none;--radius:24px;background:#020817;color:#FFFFFF;font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+body.home-redesign button,body.home-redesign input,body.home-redesign select,body.home-redesign textarea{font-family:Figtree,system-ui,sans-serif}
+body.home-redesign .sidebar{background:#0E1833;border-right:1px solid rgba(138,148,176,.22);padding:20px 14px}
+body.home-redesign .logo{background:#0049FF;color:#fff;border-radius:50%;width:38px;height:38px;flex-basis:38px}
+body.home-redesign .brand p,body.home-redesign .nav .sec,body.home-redesign .src{color:#8A94B0}
+body.home-redesign .nav a{border-radius:999px;padding:9px 12px;color:#8A94B0;font-weight:600}
+body.home-redesign .nav a:hover{background:#0A1228;color:#fff}
+body.home-redesign .nav a.active{background:#FF6A00;color:#1A0E00}
+body.home-redesign .nav a.active .ico{color:#1A0E00;border-color:rgba(26,14,0,.35)}
+body.home-redesign .nav a.active .cnt{color:#1A0E00}
+body.home-redesign .nav .ico{width:28px;height:28px;flex:0 0 28px;border:1px solid rgba(138,148,176,.3);border-radius:50%;display:grid;place-items:center;font-size:12px}
+body.home-redesign .topbar{background:#020817;border-bottom:1px solid rgba(138,148,176,.18);padding:14px 28px}
+body.home-redesign .icon-btn{width:40px;height:40px;flex-basis:40px;border-radius:50%;border:1px solid rgba(138,148,176,.3);color:#8A94B0;background:#0E1833}
+body.home-redesign .icon-btn:hover{color:#fff;background:#0A1228}
+body.home-redesign .avatar{width:40px;height:40px;flex-basis:40px;background:#0049FF;color:#fff;border:none}
+body.home-redesign .searchwrap input{border-radius:999px;background:#0E1833;border:1px solid rgba(138,148,176,.25);color:#fff;padding:11px 14px 11px 36px}
+body.home-redesign .searchwrap .si{left:14px;top:11px;color:#8A94B0}
+body.home-redesign .btn{background:#FF6A00;color:#1A0E00;border:1px solid #FF6A00;border-radius:999px;padding:10px 18px;font-weight:700}
+body.home-redesign .btn:hover{background:#FF6A00;filter:brightness(1.06)}
+body.home-redesign .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(138,148,176,.4)}
+body.home-redesign .btn.ghost:hover{background:#0E1833}
+body.home-redesign .btn.sm{padding:8px 14px}
+body.home-redesign .badge-n{background:#FF6A00;color:#1A0E00}
+body.home-redesign .content{max-width:1240px;padding:28px}
+body.home-redesign .card{background:#0E1833;border:1px solid rgba(138,148,176,.22);border-radius:24px;padding:22px;box-shadow:none}
+body.home-redesign .card .card{background:#0A1228}
+body.home-redesign .card h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+body.home-redesign .card .hint{color:#8A94B0;font-size:13.5px}
+body.home-redesign .tag{border-radius:999px;background:#0A1228;color:#8A94B0;border:1px solid rgba(138,148,176,.28);padding:4px 10px;font-weight:600}
+body.home-redesign .tag.green,body.home-redesign .tag.amber,body.home-redesign .tag.red{color:#fff}
+body.home-redesign .bar{background:rgba(138,148,176,.25)}body.home-redesign .bar>i{background:#0049FF}
+body.home-redesign .bar.green>i,body.home-redesign .bar.amber>i{background:#0049FF}
+body.home-redesign .bf{background:#0A1228;border-color:rgba(138,148,176,.3);border-radius:999px 999px 0 0}
+body.home-redesign .bf.today{background:#0049FF;border-color:#0049FF}
+body.home-redesign .empty{color:#8A94B0}
+body.home-redesign .mobilebar{background:#0E1833;border-top:1px solid rgba(138,148,176,.22);padding:10px 8px calc(10px + env(safe-area-inset-bottom));gap:4px}
+body.home-redesign .mobilebar a{color:#8A94B0;border-radius:999px;padding:9px 2px;font-weight:700}
+body.home-redesign .mobilebar a .ico{display:none}
+body.home-redesign .mobilebar a.active{background:#FF6A00;color:#1A0E00}
+.home{display:flex;flex-direction:column;gap:18px;min-width:0}
+.home-hero{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.home-hero-main{flex:1;min-width:min(320px,100%)}
+.home-eyebrow{display:inline-flex;align-items:center;gap:8px;color:#8A94B0;font-size:13px;font-weight:600;margin-bottom:8px}
+.home h2.pt{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:0}
+.home .sub{color:#8A94B0;margin:6px 0 18px;font-size:15px}
+.home-stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.home-stat{background:#0A1228;border:1px solid rgba(138,148,176,.22);border-radius:999px;padding:8px 14px;color:#8A94B0;font-size:13px;font-weight:600}
+.home-stat b{color:#fff;font-size:15px;margin-right:6px}
+.home-badge{background:#FF6A00;color:#1A0E00;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.home-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.home-ring{position:relative;display:grid;place-items:center;flex:0 0 auto}
+.home-ring svg{transform:rotate(-90deg);display:block}
+.home-ring .ring-track{stroke:rgba(138,148,176,.28)}
+.home-ring .ring-val{stroke:#FF6A00;stroke-linecap:round}
+.home-ring-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.home-ring-center b{font-size:15px;font-weight:800;line-height:1}
+.home-ring-lg .home-ring-center b{font-size:30px}
+.home-ring-center span{display:block;color:#8A94B0;font-size:10px;font-weight:700;letter-spacing:.08em;margin-top:4px}
+.home-ring-label{color:#8A94B0;font-size:13px;font-weight:600}
+.home-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px;background:#0E1833;border:1px solid rgba(138,148,176,.22);border-radius:999px;scrollbar-width:none}
+.home-tabs::-webkit-scrollbar{display:none}
+.home-tab{flex:1 0 auto;border:1px solid transparent;background:transparent;color:#8A94B0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;white-space:nowrap}
+.home-tab:hover{color:#fff}
+.home-tab.active{background:#FF6A00;color:#1A0E00}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.home-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.home-list{display:flex;flex-direction:column}
+.home-row{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid rgba(138,148,176,.16);min-width:0}
+.home-row:last-child{border-bottom:none;padding-bottom:2px}
+.home-row.clickable{cursor:pointer;border-radius:16px}
+.home-row.clickable:hover{background:#0A1228}
+.home-ico{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid rgba(138,148,176,.3);background:#0A1228;color:#fff;display:grid;place-items:center;font-weight:800}
+.home-ico svg{width:19px;height:19px}
+.home-row-main{flex:1;min-width:0}
+.home-row-main b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-row-main span{display:block;color:#8A94B0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.home-row .open-btn{flex:0 0 auto}
+.home-courses{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.home-card-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+@media(max-width:900px){.home-grid{grid-template-columns:1fr}}
+@media(max-width:820px){
+ body.home-redesign .content{padding:18px 16px 104px}
+ body.home-redesign .topbar{padding:12px 16px}
+ .home{gap:14px}.home-hero{gap:18px}
+ .home h2.pt{font-size:30px}
+ .home-ring-wrap{margin:0 auto}
+ .home-stats{display:grid;grid-template-columns:1fr 1fr}
+ .home-stat{text-align:center}
+ .home-actions .btn{flex:1;justify-content:center}
+ body.home-redesign .card{padding:18px}
+ .home-row{gap:11px}.home-ico{width:40px;height:40px;flex-basis:40px}
+ .home-row .open-btn{display:none}
+}
 </style>
 </head>
 <body>
@@ -369,6 +465,7 @@ function renderNav(){
   const nb=dueTopics().length;$("notifBadge").style.display=nb?"grid":"none";$("notifBadge").textContent=nb;
 }
 function go(){const h=location.hash.replace("#","")||"dashboard";const [r,a]=h.split("/");route=TITLES[r]?r:"dashboard";routeArg=a||"";
+  document.body.classList.toggle("home-redesign",route==="dashboard");
   $("pageTitle").textContent=TITLES[route];$("crumb").textContent=TITLES[route];
   $("sidebar").classList.remove("open");renderNav();PAGES[route]();window.scrollTo(0,0);}
 addEventListener("hashchange",go);
@@ -514,36 +611,69 @@ PAGES.dashboard=function(){
   const recent=[...S.topics].filter(t=>t.lastStudied).sort((a,b)=>b.lastStudied.localeCompare(a.lastStudied)).slice(0,5);
   const cont=started.filter(t=>t.status!=="completed").sort((a,b)=>topicScore(a)-topicScore(b)).slice(0,4);
   const nextRoad=ROADMAP.map(n=>S.skills.find(s=>s.name===n)).find(s=>s&&skillPct(s.name)<75);
-  const monthMins=S.logs.filter(l=>l.date.slice(0,7)===today().slice(0,7)).reduce((a,l)=>a+(+l.minutes||0),0);
+  const ring=(p,size,stroke,label)=>{const r=(size-stroke)/2,c=2*Math.PI*r;
+    return `<div class="home-ring ${size>90?"home-ring-lg":""}" style="width:${size}px;height:${size}px" role="img" aria-label="${p}% progress">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle class="ring-track" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${stroke}"/>
+    <circle class="ring-val" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${stroke}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.max(0,Math.min(100,p))/100)}"/></svg>
+    <div class="home-ring-center"><div><b>${p}%</b>${label?`<span>${label}</span>`:""}</div></div></div>`;};
+  const icoBook=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
+  const topicRow=(t,badge)=>`<div class="home-row clickable" role="button" tabindex="0" onclick="openTopic('${t.id}')" onkeydown="if(event.key==='Enter')openTopic('${t.id}')">
+    <div class="home-ico">${icoBook}</div>
+    <div class="home-row-main"><b>${esc(t.name)}</b><span>${esc(t.skill)} · ${topicScore(t)}% knowledge${badge?" · "+badge:""}</span></div>
+    ${ring(topicScore(t),46,5,"")}
+    <button class="btn ghost sm open-btn" onclick="event.stopPropagation();openTopic('${t.id}')">Open</button></div>`;
+  const skillRows=[...S.skills].sort((a,b)=>skillPct(b.name)-skillPct(a.name)||ROADMAP.indexOf(a.name)-ROADMAP.indexOf(b.name)).map(s=>{
+    const ts=skillTopics(s.name),d=ts.filter(t=>t.status==="completed").length,p=skillPct(s.name);
+    return `<div class="home-row"><div class="home-ico">${esc(s.name.trim().charAt(0).toUpperCase())}</div>
+    <div class="home-row-main"><b>${esc(s.name)}</b><span>${skillLevel(s.name)} · ${d}/${ts.length} topics completed</span></div>
+    ${ring(p,48,5,"")}</div>`;}).join("");
   $("content").innerHTML=`
-  <h2 class="pt">Dashboard</h2>
-  <p class="sub">${esc(S.settings.name)} · aaj ka focus, chal raha kaam aur aane wale revision.</p>
-  <div class="summary-line"><div><b>${overallPct()}%</b>overall knowledge</div><div><b>${done}/${S.topics.length}</b>topics completed</div><div><b>${totalHours()}h</b>learning time</div><div><b>${streak()} din</b>streak</div><div><b>${dueTopics().length}</b>revision due</div></div>
-  <div class="grid g-main">
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="card"><div class="row" style="gap:22px;flex-wrap:wrap">
-        <div class="ring" style="--p:${overallPct()}"><div><div><b>${overallPct()}%</b><span>OVERALL</span></div></div></div>
-        <div style="flex:1;min-width:220px"><h3>Overall Learning Progress</h3>
-        <p class="hint">Knowledge score confidence + theory + practical + real project + interview readiness se banta hai, sirf checkbox se nahi.</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><span class="tag">${started.length} topics shuru</span><span class="tag green">${done} completed</span><span class="tag amber">${dueTopics().length} revision due</span><span class="tag red">${weakTopics().length} weak</span></div>
-        <div style="margin-top:14px" class="row"><button class="btn sm" onclick="location.hash='skills'">Skills dekho</button>
-        <button class="btn ghost sm" onclick="location.hash='analytics'">Analytics</button></div></div></div></div>
-      <div class="card"><h3>Skill-wise Progress</h3><p class="hint">Har skill ka asal knowledge score.</p>${skillBars()}</div>
-      <div class="card"><h3>Weekly Learning Activity</h3><p class="hint">Pichhle 7 din, minutes me. Daily goal: ${S.settings.dailyGoal} min.</p>
-      ${S.logs.length?weekBars():emptyState("◷","Abhi koi learning log nahi hai. Aaj ka pehla log bharo.",`<button class="btn sm" onclick="addLog()">＋ Log add karo</button>`)}</div>
+  <div class="home">
+  <section class="card home-hero">
+    <div class="home-hero-main">
+      <div class="home-eyebrow">${esc(S.settings.name)} <span class="home-badge">${dueTopics().length} revision due</span></div>
+      <h2 class="pt">Dashboard</h2>
+      <p class="sub">Aaj ka focus, chal raha kaam aur aane wale revision.</p>
+      <div class="home-stats">
+        <span class="home-stat"><b>${done}/${S.topics.length}</b>topics completed</span>
+        <span class="home-stat"><b>${totalHours()}h</b>learning time</span>
+        <span class="home-stat"><b>${streak()} din</b>streak</span>
+        <span class="home-stat"><b>${weakTopics().length}</b>weak topics</span>
+      </div>
+      <div class="home-actions">
+        <button class="btn" onclick="location.hash='skills'">Skills dekho</button>
+        <button class="btn ghost" onclick="location.hash='analytics'">Analytics</button>
+      </div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="card"><div class="row spread"><div><h3>Continue Learning — Course se seekho</h3><p class="hint">${nextRoad?`Roadmap ka agla focus: <b>${esc(nextRoad.name)}</b>. Neeche course kholo aur seekhna shuru karo.`:"Roadmap poora mazboot hai."}</p></div>
+    <div class="home-ring-wrap">${ring(overallPct(),140,11,"OVERALL")}<div class="home-ring-label">Overall learning progress</div></div>
+  </section>
+  <nav class="home-tabs" aria-label="Dashboard sections">
+    <button class="home-tab active" aria-current="page">Overview</button>
+    <button class="home-tab" onclick="location.hash='revision'">Revision${dueTopics().length?" ("+dueTopics().length+")":""}</button>
+    <button class="home-tab" onclick="location.hash='weak'">Weak Areas</button>
+    <button class="home-tab" onclick="location.hash='courses'">Courses</button>
+  </nav>
+  <div class="home-grid">
+    <div class="home-col">
+      <section class="card"><h3>Skill-wise Progress</h3><p class="hint">Har skill ka asal knowledge score — confidence, theory, practical, real project aur interview readiness se.</p>
+      <div class="home-list">${skillRows}</div></section>
+      <section class="card"><h3>Weekly Learning Activity</h3><p class="hint">Pichhle 7 din, minutes me. Daily goal: ${S.settings.dailyGoal} min.</p>
+      ${S.logs.length?weekBars():emptyState("","Abhi koi learning log nahi hai. Aaj ka pehla log bharo.",`<button class="btn sm" onclick="addLog()">Log add karo</button>`)}</section>
+    </div>
+    <div class="home-col">
+      <section class="card"><div class="home-card-head"><div><h3>Continue Learning</h3>
+      <p class="hint">${nextRoad?`Roadmap ka agla focus: <b>${esc(nextRoad.name)}</b>. Course kholo aur seekhna shuru karo.`:"Roadmap poora mazboot hai."}</p></div>
       <button class="btn ghost sm" onclick="location.hash='courses'">Sab courses</button></div>
-      ${cont.length?cont.map(t=>topicItem(t)).join(""):""}
-      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${nextCourses(3).map(courseCard).join("")}</div></div>
-      <div class="card"><h3>Topics Pending Revision</h3><p class="hint">Aaj ya pehle due hain.</p>
-      ${dueTopics().length?dueTopics().slice(0,5).map(t=>topicItem(t,`<span class="tag ${t.nextRevision<today()?"red":"amber"}">${t.nextRevision<today()?"Overdue":"Aaj due"}</span>`)).join(""):emptyState("✓","Koi revision due nahi hai. Badhiaya!")}</div>
-      <div class="card"><h3>Weak Areas</h3><p class="hint">Kam confidence ya kam practical wale topics.</p>
-      ${weakTopics().length?weakTopics().slice(0,5).map(t=>topicItem(t,`<span class="tag red">${topicScore(t)}%</span>`)).join(""):emptyState("⚠","Abhi koi weak area nahi dikh raha.")}</div>
-      <div class="card"><h3>Recently Studied</h3><p class="hint">Aakhri baar kab padha.</p>
-      ${recent.length?recent.map(t=>topicItem(t,`<span class="tag gray">${fmtDate(t.lastStudied)}</span>`)).join(""):emptyState("▤","Topic khol kar 'aaj padha' mark karo, yahan dikhega.")}</div>
+      ${cont.length?`<div class="home-list">${cont.map(t=>topicRow(t)).join("")}</div>`:""}
+      <div class="home-courses">${nextCourses(3).map(courseCard).join("")}</div></section>
+      <section class="card"><h3>Topics Pending Revision</h3><p class="hint">Aaj ya pehle due hain.</p>
+      ${dueTopics().length?`<div class="home-list">${dueTopics().slice(0,5).map(t=>topicRow(t,t.nextRevision<today()?"Overdue":"Aaj due")).join("")}</div>`:emptyState("","Koi revision due nahi hai. Badhiaya!")}</section>
+      <section class="card"><h3>Weak Areas</h3><p class="hint">Kam confidence ya kam practical wale topics.</p>
+      ${weakTopics().length?`<div class="home-list">${weakTopics().slice(0,5).map(t=>topicRow(t)).join("")}</div>`:emptyState("","Abhi koi weak area nahi dikh raha.")}</section>
+      <section class="card"><h3>Recently Studied</h3><p class="hint">Aakhri baar kab padha.</p>
+      ${recent.length?`<div class="home-list">${recent.map(t=>topicRow(t,fmtDate(t.lastStudied))).join("")}</div>`:emptyState("","Topic khol kar 'aaj padha' mark karo, yahan dikhega.")}</section>
     </div>
+  </div>
   </div>`;
 };
 
