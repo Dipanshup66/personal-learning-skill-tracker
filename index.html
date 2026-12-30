@@ -2143,6 +2143,9 @@ function genericGuide(t){
      "Isme sabse aam galti kya hoti hai?",
      "Tumne ise asal project me kahan use kiya ya kahan use karoge?"]);
 }
+/* Topic videos: "Skill|Topic" -> file in repo videos/ . Add new topic video here. */
+const TOPIC_VIDEOS={"Java|Inheritance":"https://muse.ai/files/1490856940779702/1065321683268409/fsu9hlen1ifpei79r9w67bmi/java-inheritance-classroom-highlight.mp4"};
+function topicVideoHtml(t){const v=TOPIC_VIDEOS[t.skill+"|"+t.name];if(!v)return"";return `<div class="guide-sec"><h4>Video — classroom me samjho</h4><video controls preload="metadata" playsinline style="width:100%;max-width:880px;border-radius:8px;border:1px solid var(--line);background:#000" src="${v}"></video><p class="hint">Video dekhte waqt code ki highlighted line par dhyaan do — wahi line samjhai ja rahi hai.</p></div>`;}
 function guideFor(t){return GUIDES[t.skill+"|"+t.name]||genericGuide(t);}
 function guideHtml(t){
   const g=guideFor(t);
@@ -2155,6 +2158,7 @@ function guideHtml(t){
       <div><h3>Guide — Kaise karein</h3><p class="hint" style="margin-bottom:0">${esc(t.skill)}${parent?" · "+esc(parent.name):""} · ${esc(t.name)} — naya aadmi bhi yahan se shuru karke kar sakta hai.</p></div>
       <span class="tag">${GUIDES[t.skill+"|"+t.name]?"Detailed guide":"Step-by-step guide"}</span>
     </div>
+    ${topicVideoHtml(t)}
     ${subs.length?`<div class="guide-sec"><h4>Is topic ke hisse (sub-topics)</h4><div class="row" style="flex-wrap:wrap">${subs.map(s=>`<button class="btn ghost sm" onclick="openTopic('${s.id}')">${esc(s.name)} →</button>`).join("")}</div></div>`:""}
     <div class="guide-sec"><h4>1. Ye hai kya</h4><p>${esc(g.what)}</p></div>
     <div class="guide-sec"><h4>2. Kab / kyun use hota hai</h4><p>${esc(g.why)}</p></div>
