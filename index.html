@@ -1342,6 +1342,26 @@ html,body,.app,.main,.content{background:linear-gradient(180deg,#FFFFFF 0%,#F2F7
 .card,.plat-stat,.road-card,.summary-line{background:linear-gradient(180deg,#FFFFFF,#F6F7F9)!important;color:#101B3D!important}
 .plat-banner{background:linear-gradient(120deg,#EEF4FF,#E0EAFF)!important;color:#101B3D!important}
 .ring b,.home-ring-center b,.course-pct,.plat-stat b,.stat .num,#scoreNum{color:#101B3D!important}
+
+/* Dashboard first card (plat-hero/home-hero) visibility fix:
+   hero dark navy reh gaya tha, white-theme override ne text dark navy
+   kar diya tha, isliye desktop par pehle card ka text gayab tha.
+   Hero ko bhi white/light gradient card banaya, saara text dark. */
+.plat-hero,.home-hero{background:linear-gradient(120deg,#FFFFFF 0%,#EEF4FF 60%,#E0EAFF 100%)!important;border:1px solid #B2DDFF!important;color:#101B3D!important;box-shadow:0 8px 24px rgba(16,27,61,.08)}
+.plat-hero h2,.home-hero h2,.plat-hero h3,.home-hero h3,.plat-hero b,.home-hero b,.plat-hero strong,.home-hero strong{color:#101B3D!important}
+.plat-hero .sub,.home-hero .sub,.plat-hero .hint,.home-hero .hint,.plat-hero p,.home-hero p{color:#344054!important}
+.plat-eyebrow,.home-eyebrow{color:#175CD3!important}
+.plat-hero .btn,.home-hero .btn{background:#175CD3!important;color:#FFFFFF!important;border-color:#175CD3!important}
+.plat-hero .btn.ghost,.home-hero .btn.ghost{background:#FFFFFF!important;color:#101B3D!important;border:1px solid #98A9C7!important}
+.plat-hero .btn.ghost:hover,.home-hero .btn.ghost:hover{background:#EEF4FF!important;color:#101B3D!important}
+.plat-hero .home-badge,.home-hero .home-badge{background:#EEF4FF!important;color:#175CD3!important;border:1px solid #B2DDFF!important}
+.plat-hero .home-stat,.home-hero .home-stat{background:#FFFFFF!important;color:#344054!important;border:1px solid #D0D9EB!important}
+.plat-hero .home-stat b,.home-hero .home-stat b{color:#101B3D!important}
+.plat-hero .home-ring-center b,.home-hero .home-ring-center b,.plat-hero .ring b,.home-hero .ring b{color:#101B3D!important}
+.plat-hero .home-ring-center span,.home-hero .home-ring-center span{color:#475467!important}
+.plat-hero .home-ring .ring-track,.home-hero .home-ring .ring-track{stroke:#D0D9EB!important}
+.plat-hero .home-ring .ring-val,.home-hero .home-ring .ring-val{stroke:#175CD3!important}
+.cert{background:linear-gradient(140deg,#FFFFFF,#EEF4FF)!important;border-color:#B2DDFF!important;color:#101B3D!important}
 </style>
 </head>
 <body>
