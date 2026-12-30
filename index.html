@@ -1,31 +1,231 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Personal Learning & Skill Tracker</title>
-<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}header{padding:20px;background:#1e293b}main{max-width:1000px;margin:auto;padding:16px}.card{background:#1e293b;border-radius:12px;padding:16px;margin:14px 0}h1{margin:0;font-size:24px}h2{color:#38bdf8}.bar{background:#334155;height:12px;border-radius:6px;overflow:hidden}.fill{background:#22c55e;height:100%}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}button{background:#0284c7;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;margin:4px}select{padding:8px;border-radius:8px}.tag{background:#334155;padding:2px 8px;border-radius:10px;font-size:12px}.warn{color:#fbbf24}.ok{color:#4ade80}a{color:#38bdf8}</style></head>
-<body><header><h1>📚 Personal Learning & Skill Tracker</h1><p>Kya seekha, kitna aata hai, kya seekhna hai — sab ek jagah. <span id="src" class="tag">loading…</span></p></header>
-<main>
-<div class="card"><h2>Dashboard — Skill Progress</h2><div id="skills"></div></div>
-<div class="card"><h2>Roadmap — Pehle kya seekho</h2><p id="roadmap"></p></div>
-<div class="card"><h2>Topics (Status / Knowledge / Practical)</h2><select id="filter" onchange="renderTopics()"><option value="">Sab skills</option></select><div style="overflow:auto"><table id="topics"></table></div></div>
-<div class="card"><h2>Courses</h2><div id="courses"></div></div>
-<div class="card"><h2>Quiz — Topic wise test karo</h2><select id="quizTopic"></select><button onclick="startQuiz()">Quiz shuru karo</button><div id="quiz"></div></div>
-<div class="card"><h2>Project Integration Map — SBIL CLMS</h2><div id="map"></div></div>
-<p style="color:#94a3b8;font-size:13px">Data Google Sheet se aata hai. Sheet ko “Anyone with the link – Viewer” share karna zaroori hai, warna page me saved (fallback) data dikhega.</p>
+<meta name="description" content="Kya seekha, kitna aata hai, kya seekhna hai — skills, topics, roadmap, quiz aur project integration map ek jagah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f9;--surface:#fff;--ink:#0f2233;--muted:#64748b;--line:#e2e8f0;--navy:#0b1f33;--navy2:#122e4a;--teal:#0d9488;--teal2:#14b8a6;--amber:#d97706;--red:#dc2626;--green:#16a34a;--radius:14px;--shadow:0 1px 3px rgba(15,34,51,.06),0 8px 24px rgba(15,34,51,.05)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+/* Layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:248px;flex:0 0 248px;background:linear-gradient(180deg,var(--navy),var(--navy2));color:#dbeafe;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 6px 20px;border-bottom:1px solid rgba(255,255,255,.12)}
+.logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--teal),#0ea5e9);display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex:0 0 42px}
+.brand h1{font-size:15px;line-height:1.3;margin:0;color:#fff}
+.brand p{margin:2px 0 0;font-size:12px;color:#93c5fd}
+.nav{margin-top:18px;display:flex;flex-direction:column;gap:4px}
+.nav a{color:#cbd5e1;padding:10px 12px;border-radius:10px;font-weight:500;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.nav a:hover{background:rgba(255,255,255,.08);text-decoration:none;color:#fff}
+.nav a.active{background:rgba(20,184,166,.18);color:#5eead4}
+.nav .count{font-size:11px;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:99px;color:#e2e8f0}
+.side-foot{margin-top:auto;font-size:12px;color:#94a3b8;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
+.src{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);padding:6px 10px;border-radius:99px;color:#e2e8f0}
+.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;flex:0 0 8px}.dot.live{background:#22c55e}
+.main{flex:1;min-width:0;padding:28px 32px 48px;max-width:1180px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:22px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin:0 0 6px}
+.topbar h2{font-size:28px;margin:0;letter-spacing:-.02em}
+.topbar p{margin:6px 0 0;color:var(--muted);max-width:640px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{background:#0f766e}.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.secondary:hover{border-color:#cbd5e1;background:#f8fafc}
+section{scroll-margin-top:20px;margin-bottom:26px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 2px 12px;flex-wrap:wrap}
+.sec-head h3{font-size:18px;margin:0}.sec-head p{margin:0;color:var(--muted);font-size:13px}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:center}
+.ring{--p:0;width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),#e2e8f0 0);position:relative}
+.ring::before{content:"";position:absolute;inset:7px;background:#fff;border-radius:50%}
+.ring b{position:relative;font-size:15px}
+.stat .num{font-size:24px;font-weight:800;line-height:1.1}.stat .lbl{color:var(--muted);font-size:13px}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.skill{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.skill-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.skill h4{margin:0;font-size:15px}.skill .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.pct{font-weight:800;color:var(--navy);font-size:18px}
+.bar{height:8px;background:#e8eef4;border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .6s ease;min-width:0}
+.skill .foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:#eef6f5;color:#0f766e;border:1px solid #ccfbf1}
+.tag.gray{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.tag.amber{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.tag.green{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.tag.red{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+/* Roadmap */
+.road{display:flex;flex-direction:column}
+.step{display:flex;gap:14px;position:relative;padding:0 0 18px}
+.step:not(:last-child)::before{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;background:#dbe7ee}
+.step .n{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#eef6f5;color:#0f766e;border:2px solid #99f6e4;display:grid;place-items:center;font-weight:800;font-size:13px;z-index:1}
+.step.done .n{background:var(--teal);color:#fff;border-color:var(--teal)}
+.step .body{flex:1;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.step b{font-size:15px}.step .sub{color:var(--muted);font-size:13px}
+.mini{width:150px}.mini .bar{margin:0 0 4px}.mini span{font-size:12px;color:var(--muted)}
+/* Controls + table */
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+select,input[type=search]{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+select:focus,input:focus{outline:2px solid #99f6e4;border-color:var(--teal)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th{background:#f8fafc;text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#64748b;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #eef2f6;vertical-align:middle}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fafc}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:#e2e8f0;display:block}
+.dots i.on{background:var(--teal)}
+.level{font-size:12px;color:var(--muted);margin-left:6px}
+/* Courses */
+.courses{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.course{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.course h4{margin:0;font-size:15px;line-height:1.4}
+.course p{margin:0;color:var(--muted);font-size:13px;flex:1}
+.course .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.course .open{font-weight:600;font-size:13px}
+/* Quiz */
+.quiz-box{max-width:760px}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}
+.qbar{height:6px;background:#e8eef4;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.qbar div{height:100%;background:var(--teal);transition:width .4s}
+.question{font-size:17px;font-weight:700;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:13px 15px;font:inherit;cursor:pointer;display:flex;gap:11px;align-items:center}
+.opt:hover{border-color:#99f6e4;background:#f0fdfa}
+.opt .key{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:#f1f5f9;display:grid;place-items:center;font-weight:700;font-size:12px;color:#475569}
+.opt.correct{border-color:#22c55e;background:#f0fdf4}.opt.correct .key{background:#22c55e;color:#fff}
+.opt.wrong{border-color:#f87171;background:#fef2f2}.opt.wrong .key{background:#ef4444;color:#fff}
+.opt:disabled{cursor:default;opacity:.92}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:11px;font-size:14px}
+.feedback.ok{background:#f0fdf4;border:1px solid #bbf7d0}.feedback.no{background:#fffbeb;border:1px solid #fde68a}
+.feedback p{margin:4px 0 10px;color:#334155}
+.score{text-align:center;padding:10px 0}
+.score .big{font-size:44px;font-weight:800;letter-spacing:-.03em}
+.empty{color:var(--muted);padding:18px;text-align:center}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 0 0}
+.mobilebar{display:none}
+@media(max-width:1020px){.skills{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){
+ .sidebar{display:none}.main{padding:20px 16px 84px}.topbar h2{font-size:23px}
+ .skills,.courses{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr);gap:10px}
+ .stat{padding:14px}.ring{width:54px;height:54px;flex-basis:54px}
+ .mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(11,31,51,.97);backdrop-filter:blur(8px);z-index:50;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+ .mobilebar a{flex:1;text-align:center;color:#cbd5e1;font-size:11px;font-weight:600;padding:7px 2px;border-radius:9px}
+ .mobilebar a.active{background:rgba(20,184,166,.2);color:#5eead4}
+ .mini{width:120px}select,input[type=search]{flex:1;min-width:150px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">LT</div><div><h1>Learning Tracker</h1><p>Dipanshu ka skill dashboard</p></div></div>
+  <nav class="nav" id="nav">
+    <a href="#dashboard" class="active">Dashboard</a>
+    <a href="#skills">Skills <span class="count" id="navSkills">12</span></a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#topics">Topics <span class="count" id="navTopics">109</span></a>
+    <a href="#courses">Courses <span class="count" id="navCourses">20</span></a>
+    <a href="#quiz">Quiz</a>
+    <a href="#project">Project Map</a>
+  </nav>
+  <div class="side-foot"><span class="src"><span class="dot" id="srcDot"></span><span id="src">Data load ho raha hai…</span></span>
+  <p style="margin:12px 2px 0">Roz thoda seekho, level yahan dikhega. Analysis Mithu karega.</p></div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div><p class="eyebrow">Personal Learning &amp; Skill Tracker</p>
+    <h2>Kya seekha, kitna aata hai,<br>kya seekhna hai.</h2>
+    <p>Skills, topics, roadmap, courses aur quiz — sab ek jagah, taaki kabhi bhi kholo to samajh aa jaye kahan khade ho.</p></div>
+    <a class="btn" href="#quiz">Quiz shuru karo</a>
+  </div>
+
+  <section id="dashboard"><div class="stats" id="stats"></div></section>
+
+  <section id="skills">
+    <div class="sec-head"><h3>Skills — progress</h3><p>Knowledge + Practical, dono mila kar %</p></div>
+    <div class="skills" id="skillGrid"></div>
+  </section>
+
+  <section id="roadmap">
+    <div class="sec-head"><h3>Roadmap — pehle kya seekho</h3><p>Isi order me aage badho</p></div>
+    <div class="card"><div class="road" id="road"></div></div>
+  </section>
+
+  <section id="topics">
+    <div class="sec-head"><h3>Topics</h3><p id="topicCount"></p></div>
+    <div class="card">
+      <div class="controls">
+        <select id="filter" aria-label="Skill chuno"><option value="">Sab skills</option></select>
+        <select id="statusFilter" aria-label="Status chuno">
+          <option value="">Sab status</option><option value="not_started">Not started</option>
+          <option value="learning">Learning</option><option value="practising">Practising</option>
+          <option value="completed">Completed</option>
+        </select>
+        <input type="search" id="search" placeholder="Topic dhundho…" aria-label="Topic dhundho">
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Topic</th><th>Skill</th><th>Status</th><th>Knowledge</th><th>Practical</th></tr></thead>
+        <tbody id="topicBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="courses">
+    <div class="sec-head"><h3>Courses</h3><p>Free pehle, paid sirf sale me</p></div>
+    <div class="courses" id="courseGrid"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><h3>Quiz — topic wise test karo</h3><p>60% se kam = weak area, revision zaroori</p></div>
+    <div class="card quiz-box">
+      <div class="controls" style="margin-bottom:0">
+        <select id="quizTopic" aria-label="Quiz topic chuno" style="flex:1;min-width:220px"></select>
+        <button class="btn" onclick="startQuiz()">Quiz shuru karo</button>
+      </div>
+      <div id="quizArea" style="margin-top:18px"><p class="empty">Topic chuno aur quiz shuru karo — 5 sawal, har jawab ke saath samjhaya bhi jayega.</p></div>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="sec-head"><h3>Project Integration Map — SBIL CLMS</h3><p>Kaunsi cheez kisse judi hai</p></div>
+    <div class="card"><div class="tablewrap"><table>
+      <thead><tr><th>System</th><th>Kya karta hai</th><th>Call ka rasta</th><th>Status</th><th>Kya seekho</th></tr></thead>
+      <tbody id="mapBody"></tbody>
+    </table></div>
+    <p style="color:var(--muted);font-size:13px;margin:14px 2px 0">ESB sirf PAN verify (NSDL) aur HR user sync ke liye confirmed hai. CAMS penny-drop, CLIP aur Apex/SUN ka rasta abhi unconfirmed hai — presentation me pakka mat bolo, pehle confirm karo.</p></div>
+  </section>
+
+  <footer>Data Google Sheet se aata hai · Sheet “Anyone with the link – Viewer” shared hai · Level badlo to yahan khud update hoga</footer>
 </main>
+</div>
+
+<nav class="mobilebar" id="mobilebar">
+  <a href="#dashboard" class="active">Home</a><a href="#skills">Skills</a><a href="#roadmap">Roadmap</a>
+  <a href="#topics">Topics</a><a href="#quiz">Quiz</a><a href="#project">Project</a>
+</nav>
+
 <script>
 const SHEET_ID="1oQM1bWalVaizj_adJAXArDB4aUxt8DS49xivDOiScD0";
 const FALLBACK={"skills": [["1", "Java", "Backend"], ["2", "Spring Boot", "Backend"], ["3", "Spring Security", "Backend"], ["4", "Hibernate / JPA", "Backend"], ["5", "React", "Frontend"], ["6", "Angular", "Frontend"], ["7", "JavaScript / TypeScript", "Frontend"], ["8", "SQL", "Database"], ["9", "Git & GitHub", "Tools"], ["10", "Docker", "DevOps"], ["11", "Microservices", "Architecture"], ["12", "REST APIs", "Backend"]], "topics": [["1", "Java", "Core syntax, variables & data types", "not_started", "0", "0"], ["2", "Java", "OOPs concepts", "not_started", "0", "0"], ["3", "Java", "Inheritance", "not_started", "0", "0"], ["4", "Java", "Polymorphism", "not_started", "0", "0"], ["5", "Java", "Abstraction", "not_started", "0", "0"], ["6", "Java", "Encapsulation", "not_started", "0", "0"], ["7", "Java", "Collections framework", "not_started", "0", "0"], ["8", "Java", "Generics", "not_started", "0", "0"], ["9", "Java", "Exception handling", "not_started", "0", "0"], ["10", "Java", "Multithreading & concurrency", "not_started", "0", "0"], ["11", "Java", "Java 8 \u2014 Streams & Lambda", "not_started", "0", "0"], ["12", "Java", "JVM, memory & garbage collection", "not_started", "0", "0"], ["13", "Java", "String handling", "not_started", "0", "0"], ["14", "Java", "File I/O", "not_started", "0", "0"], ["15", "Spring Boot", "Project setup & starters", "not_started", "0", "0"], ["16", "Spring Boot", "Dependency injection & beans", "not_started", "0", "0"], ["17", "Spring Boot", "REST controllers", "not_started", "0", "0"], ["18", "Spring Boot", "Spring Data JPA integration", "not_started", "0", "0"], ["19", "Spring Boot", "Validation", "not_started", "0", "0"], ["20", "Spring Boot", "Global exception handling", "not_started", "0", "0"], ["21", "Spring Boot", "Profiles & configuration", "not_started", "0", "0"], ["22", "Spring Boot", "Actuator & health checks", "not_started", "0", "0"], ["23", "Spring Boot", "Testing (JUnit / MockMvc)", "not_started", "0", "0"], ["24", "Spring Boot", "Logging", "not_started", "0", "0"], ["25", "Spring Boot", "File upload & scheduling", "not_started", "0", "0"], ["26", "Spring Security", "Authentication basics", "not_started", "0", "0"], ["27", "Spring Security", "Authorization & roles", "not_started", "0", "0"], ["28", "Spring Security", "JWT authentication", "not_started", "0", "0"], ["29", "Spring Security", "OAuth2", "not_started", "0", "0"], ["30", "Spring Security", "Password encoding (BCrypt)", "not_started", "0", "0"], ["31", "Spring Security", "Security filters & filter chain", "not_started", "0", "0"], ["32", "Spring Security", "Method security", "not_started", "0", "0"], ["33", "Spring Security", "CORS & CSRF", "not_started", "0", "0"], ["34", "Hibernate / JPA", "Entities & mapping", "not_started", "0", "0"], ["35", "Hibernate / JPA", "Relationships (OneToMany, ManyToMany)", "not_started", "0", "0"], ["36", "Hibernate / JPA", "JPQL & native queries", "not_started", "0", "0"], ["37", "Hibernate / JPA", "Criteria API", "not_started", "0", "0"], ["38", "Hibernate / JPA", "Transactions", "not_started", "0", "0"], ["39", "Hibernate / JPA", "Lazy vs eager fetching", "not_started", "0", "0"], ["40", "Hibernate / JPA", "N+1 problem", "not_started", "0", "0"], ["41", "Hibernate / JPA", "Caching", "not_started", "0", "0"], ["42", "Hibernate / JPA", "Entity lifecycle & dirty checking", "not_started", "0", "0"], ["43", "React", "Components & props", "not_started", "0", "0"], ["44", "React", "Hooks (useState, useEffect)", "not_started", "0", "0"], ["45", "React", "State management", "not_started", "0", "0"], ["46", "React", "Routing", "not_started", "0", "0"], ["47", "React", "Forms & validation", "not_started", "0", "0"], ["48", "React", "API integration", "not_started", "0", "0"], ["49", "React", "Performance optimization", "not_started", "0", "0"], ["50", "React", "Custom hooks", "not_started", "0", "0"], ["51", "React", "Testing", "not_started", "0", "0"], ["52", "Angular", "Components & templates", "not_started", "0", "0"], ["53", "Angular", "Services & dependency injection", "not_started", "0", "0"], ["54", "Angular", "Routing & guards", "not_started", "0", "0"], ["55", "Angular", "Template & reactive forms", "not_started", "0", "0"], ["56", "Angular", "RxJS & observables", "not_started", "0", "0"], ["57", "Angular", "HttpClient & interceptors", "not_started", "0", "0"], ["58", "Angular", "Modules / standalone components", "not_started", "0", "0"], ["59", "Angular", "State management", "not_started", "0", "0"], ["60", "JavaScript / TypeScript", "ES6+ features", "not_started", "0", "0"], ["61", "JavaScript / TypeScript", "Closures & scope", "not_started", "0", "0"], ["62", "JavaScript / TypeScript", "Promises & async/await", "not_started", "0", "0"], ["63", "JavaScript / TypeScript", "DOM manipulation", "not_started", "0", "0"], ["64", "JavaScript / TypeScript", "Array & object methods", "not_started", "0", "0"], ["65", "JavaScript / TypeScript", "TypeScript types & interfaces", "not_started", "0", "0"], ["66", "JavaScript / TypeScript", "TypeScript generics", "not_started", "0", "0"], ["67", "JavaScript / TypeScript", "Modules & bundling", "not_started", "0", "0"], ["68", "JavaScript / TypeScript", "Error handling", "not_started", "0", "0"], ["69", "SQL", "SELECT, WHERE & ORDER BY", "not_started", "0", "0"], ["70", "SQL", "Joins", "not_started", "0", "0"], ["71", "SQL", "GROUP BY & aggregations", "not_started", "0", "0"], ["72", "SQL", "Subqueries", "not_started", "0", "0"], ["73", "SQL", "Indexes", "not_started", "0", "0"], ["74", "SQL", "Transactions & ACID", "not_started", "0", "0"], ["75", "SQL", "Normalization", "not_started", "0", "0"], ["76", "SQL", "Stored procedures & views", "not_started", "0", "0"], ["77", "SQL", "Query optimization", "not_started", "0", "0"], ["78", "Git & GitHub", "Basic workflow (add, commit, push)", "not_started", "0", "0"], ["79", "Git & GitHub", "Branching strategies", "not_started", "0", "0"], ["80", "Git & GitHub", "Merge & rebase", "not_started", "0", "0"], ["81", "Git & GitHub", "Pull requests & code review", "not_started", "0", "0"], ["82", "Git & GitHub", "Conflict resolution", "not_started", "0", "0"], ["83", "Git & GitHub", "Stash, cherry-pick & reset", "not_started", "0", "0"], ["84", "Git & GitHub", "GitHub Actions basics", "not_started", "0", "0"], ["85", "Docker", "Images & containers", "not_started", "0", "0"], ["86", "Docker", "Dockerfile", "not_started", "0", "0"], ["87", "Docker", "Volumes", "not_started", "0", "0"], ["88", "Docker", "Networking", "not_started", "0", "0"], ["89", "Docker", "Docker Compose", "not_started", "0", "0"], ["90", "Docker", "Multi-stage builds", "not_started", "0", "0"], ["91", "Docker", "Docker Hub & registries", "not_started", "0", "0"], ["92", "Microservices", "Service discovery (Eureka)", "not_started", "0", "0"], ["93", "Microservices", "API gateway", "not_started", "0", "0"], ["94", "Microservices", "Inter-service communication", "not_started", "0", "0"], ["95", "Microservices", "Circuit breaker & resilience", "not_started", "0", "0"], ["96", "Microservices", "Saga / distributed transactions", "not_started", "0", "0"], ["97", "Microservices", "Config server", "not_started", "0", "0"], ["98", "Microservices", "Event-driven architecture & Kafka", "not_started", "0", "0"], ["99", "Microservices", "Distributed tracing & logging", "not_started", "0", "0"], ["100", "Microservices", "Load balancing", "not_started", "0", "0"], ["101", "REST APIs", "HTTP methods & status codes", "not_started", "0", "0"], ["102", "REST APIs", "Request/response design", "not_started", "0", "0"], ["103", "REST APIs", "Versioning", "not_started", "0", "0"], ["104", "REST APIs", "Pagination, filtering & sorting", "not_started", "0", "0"], ["105", "REST APIs", "Error response design", "not_started", "0", "0"], ["106", "REST APIs", "Authentication for APIs", "not_started", "0", "0"], ["107", "REST APIs", "OpenAPI / Swagger documentation", "not_started", "0", "0"], ["108", "REST APIs", "Rate limiting", "not_started", "0", "0"], ["109", "REST APIs", "Idempotency", "not_started", "0", "0"]], "courses": [["1", "Java", "Oracle Java Foundations", "Oracle MyLearn", "free", "Beginner", "planned", "https://learn.oracle.com/ols/learning-path/java-explorer/88323/79726", "Free official Oracle learning path with a badge \u2014 good for checking your basics."], ["2", "Java", "The Java Tutorials", "Oracle (official docs)", "free", "Beginner to intermediate", "planned", "https://docs.oracle.com/javase/tutorial/index.html", "Official Java trails for OOP, collections, generics and concurrency."], ["3", "Java", "Java Masterclass (Tim Buchalka)", "Udemy", "paid", "Beginner to intermediate", "planned", "https://www.udemy.com/course/java-the-complete-java-developer-course/?altsc=400112", "The most-taken Java course; use it as a reference for weak topics. Buy only in a sale."], ["4", "Spring Boot", "Spring Guides \u2014 Building a Reactive RESTful Web Service", "spring.io (official)", "free", "Beginner", "planned", "https://spring.io/guides/gs/reactive-rest-service/", "Official hands-on Spring guide."], ["5", "Spring Boot", "Spring Boot, Spring & Hibernate for Beginners (Chad Darby)", "Udemy", "paid", "Beginner to intermediate", "planned", "https://trk.udemy.com/m4MXOa", "Spring Boot, REST, Security, JPA/Hibernate with a real project. Buy only in a sale."], ["6", "Spring Security", "Spring Security & JWT tutorials", "Baeldung", "free", "Intermediate", "planned", "https://www.baeldung.com/spring-security-sign-jwt-token", "Practical JWT authentication with Spring Boot."], ["7", "Spring Security", "Spring Boot, Spring & Hibernate for Beginners (Chad Darby)", "Udemy", "paid", "Beginner to intermediate", "planned", "https://trk.udemy.com/m4MXOa", "Spring Boot, REST, Security, JPA/Hibernate. Buy only in a sale."], ["8", "Hibernate / JPA", "Hibernate ORM User Guide", "Hibernate (official docs)", "free", "Intermediate", "planned", "https://docs.hibernate.org/orm/current/userguide/html_single/", "Official reference for mappings, fetching, caching and N+1."], ["9", "Hibernate / JPA", "Spring Boot, Spring & Hibernate for Beginners (Chad Darby)", "Udemy", "paid", "Beginner to intermediate", "planned", "https://trk.udemy.com/m4MXOa", "Spring Boot, REST, Security, JPA/Hibernate. Buy only in a sale."], ["10", "React", "Learn React \u2014 Describing the UI", "react.dev (official docs)", "free", "Beginner to intermediate", "planned", "https://react.dev/learn/describing-the-ui", "Official free React course with live sandboxes."], ["11", "React", "React \u2014 The Complete Guide (Maximilian Schwarzm\u00fcller)", "Udemy", "paid", "Beginner to advanced", "planned", "", "Most-reviewed React course. Search exact title on Udemy; buy only in a sale."], ["12", "Angular", "Angular Tutorials", "angular.dev (official docs)", "free", "Beginner to intermediate", "planned", "https://angular.dev/tutorials", "Official Angular tutorials in the browser."], ["13", "Angular", "Angular \u2014 The Complete Guide (Maximilian Schwarzm\u00fcller)", "Udemy", "paid", "Beginner to advanced", "planned", "", "Best-known Angular course. Search exact title on Udemy; buy only in a sale."], ["14", "JavaScript / TypeScript", "The Modern JavaScript Tutorial", "javascript.info", "free", "Beginner to advanced", "planned", "https://javascript.info/", "Clearest free JavaScript course with exercises."], ["15", "JavaScript / TypeScript", "The TypeScript Handbook", "Microsoft (official docs)", "free", "Beginner to intermediate", "planned", "https://www.typescriptlang.org/docs/handbook/", "Official TypeScript guide."], ["16", "SQL", "SQLBolt \u2014 Interactive SQL Lessons", "SQLBolt", "free", "Beginner", "planned", "https://www.sqlbolt.com/lesson/select_queries_introduction", "18 short interactive lessons."], ["17", "Git & GitHub", "Pro Git (2nd edition)", "git-scm.com (official book)", "free", "Beginner to advanced", "planned", "https://git-scm.com/book/index.html", "Free official Git book."], ["18", "Docker", "Get Started with Docker", "Docker (official docs)", "free", "Beginner", "planned", "https://docs.Docker.com/get-started/introduction/", "Official Docker path."], ["19", "Microservices", "A Pattern Language for Microservices", "microservices.io (Chris Richardson)", "free", "Intermediate to advanced", "planned", "https://microservices.io/patterns/index.html", "Standard catalogue of microservices patterns."], ["20", "REST APIs", "Spring Guides \u2014 RESTful Web Service", "spring.io (official)", "free", "Beginner", "planned", "https://spring.io/guides/gs/reactive-rest-service/", "Build a REST service with Spring."]]};
 let DATA=FALLBACK;
 const ROADMAP=["Java","SQL","Git & GitHub","Spring Boot","REST APIs","Hibernate / JPA","Spring Security","JavaScript / TypeScript","React","Angular","Docker","Microservices"];
 const MAP=[
-["MDIP","Platform — sab systems isi par chalte hain","—","Confirmed","Platform samjho, request kahan se aati hai"],
-["MMS / CLMS","Claims system — claim intimation se payout tak","MDIP ke andar","Confirmed","Claim flow step by step"],
-["Sirius","Spring Boot integration layer — bahar ke systems se baat","CLMS ↔ bahar","Confirmed","REST integration, logging, retry"],
-["BANCS","Policy system — policy details, payment/sanction status","Seedha call (ESB nahi lagta)","Appears direct","Policy data, update_payment_status"],
-["ESB","Beech wala rasta — PAN verify (NSDL) aur HR user sync","ESB se hokar","Confirmed sirf in do ke liye","ESB routing, authentication"],
-["CAMS penny-drop / CLIP / Apex-SUN","Bank verify, assessment, payout systems","Rasta confirm nahi","⚠ Unconfirmed — presentation me pakka mat bolo","Pehle Copilot se route confirm karo"],
-["Parivartan","Claim status yahan bheja jata hai","CLMS → Parivartan","Confirmed","Status API, interface log"],
-["CSP","Policy-status flow ka aakhri system","CLMS → CSP","Confirmed (SIT/mock)","Controller→Executor→Service→Client flow"],
-["correlationId","Har request ki pehchan — log me dhundhne ke liye","Header + interface log","Confirmed","Logging, debugging, 401 par auto-retry nahi"]];
+["MDIP","Platform — sab systems isi par chalte hain","—","confirmed","Platform samjho, request kahan se aati hai"],
+["MMS / CLMS","Claims system — claim intimation se payout tak","MDIP ke andar","confirmed","Claim flow step by step"],
+["Sirius","Spring Boot integration layer — bahar ke systems se baat","CLMS ↔ bahar","confirmed","REST integration, logging, retry"],
+["BANCS","Policy system — policy details, payment/sanction status","Seedha call (ESB nahi lagta)","appears","Policy data, update_payment_status"],
+["ESB","Beech wala rasta — PAN verify (NSDL) aur HR user sync","ESB se hokar","confirmed","ESB routing, authentication — sirf in do ke liye pakka"],
+["CAMS penny-drop / CLIP / Apex-SUN","Bank verify, assessment, payout systems","Rasta confirm nahi","unconfirmed","Pehle route confirm karo"],
+["Parivartan","Claim status yahan bheja jata hai","CLMS → Parivartan","confirmed","Status API, interface log"],
+["CSP","Policy-status flow ka aakhri system","CLMS → CSP","confirmed","Controller → Executor → Service → Client flow (SIT/mock)"],
+["correlationId","Har request ki pehchan — log me dhundhne ke liye","Header + interface log","confirmed","Logging, debugging; 401 par auto-retry nahi"]];
 const QB={
 "Inheritance":[["Inheritance ka matlab?","Ek class dusri ki properties leti hai","Copy-paste code","Database table","Loop","Java me extends se parent class ki cheezein child ko milti hain."],["Java me inheritance ke liye keyword?","extends","implements","inherits","super only","Class ke liye extends, interface ke liye implements."],["Parent class ko kya kehte hain?","Superclass","Subclass","Main class","Object","Parent = superclass, child = subclass."],["Java me multiple class inheritance?","Nahi, sirf ek class extend hoti hai","Haan, kitni bhi","Sirf 2","Sirf abstract","Diamond problem se bachne ke liye ek hi class; interface kai ho sakte hain."],["super keyword kya karta hai?","Parent class ko refer karta hai","Program rokta hai","Naya object","Static banata hai","super() parent constructor, super.method() parent method."]],
 "Polymorphism":[["Polymorphism matlab?","Ek naam, kai roop","Ek class, kai file","Kai database","Loop","Same method alag behaviour."],["Overloading kab hota hai?","Same naam, alag parameters","Same sab kuch","Alag class","Runtime par","Compile time par decide hota hai."],["Overriding kab hota hai?","Child parent ka method badle","Same class me","Static me","Constructor me","Runtime polymorphism hai."],["Runtime polymorphism kis se?","Method overriding","Overloading","Variable","Package","Object ke type se method chalta hai."],["@Override kyun?","Compiler check ke liye","Speed ke liye","Design ke liye","Zaroori nahi kabhi","Galti pakadne me madad karta hai."]],
@@ -33,21 +233,111 @@ const QB={
 "JWT authentication":[["JWT ka full form?","JSON Web Token","Java Web Tool","JSON Window Token","Java Wide Token","Token me user info + signature hota hai."],["JWT ke parts?","Header, Payload, Signature","Sirf 1","2 parts","5 parts","Teen hisse dot se jude."],["Token kahan bhejte hain?","Authorization header me","URL me hamesha","Cookie hi sirf","Body me","Bearer token header me jata hai."],["Signature kyun?","Token badla nahi, ye check karne","Design","Speed","Size kam karne","Secret key se verify hota hai."],["JWT stateless kyun?","Server session nahi rakhta","Database nahi","Password nahi","Expiry nahi","Har request me token khud proof hai."]],
 "REST controllers":[["@RestController kya karta hai?","REST API banata hai, JSON deta hai","Page dikhata hai","Database banata hai","Security deta hai","@Controller + @ResponseBody."],["GET ka kaam?","Data lena","Data banana","Delete","Update","Safe aur idempotent."],["POST ka kaam?","Naya data banana","Data lena","Delete","Sirf update","Create ke liye 201 status."],["@PathVariable kahan se?","URL ke hisse se","Header se","Body se","Cookie se","/users/{id} wala id."],["201 status matlab?","Created","OK","Error","Not found","Naya resource ban gaya."]]};
 function genericQuiz(t){return [[t+" seekhne ka pehla step kya hona chahiye?","Concept samjho, phir chhota example banao","Seedha bada project","Sirf video dekho","Rat lo","Samajh + practice dono chahiye."],[t+" me kamzori kaise pata chalegi?","Quiz/practice me galti se","Andaze se","Dusro se poochh kar hi","Kabhi nahi","Galti hi weak area dikhati hai."],[t+" revision kab karna chahiye?","Bhoolne se pehle, gap dekar","Ek saal baad","Kabhi nahi","Sirf exam se pehle","Spaced revision yaad rakhta hai."],[t+" real project me use karne se pehle?","Chhote demo me try karo","Seedha production","Copy-paste","Bina test","Pehle safe jagah practice."],[t+" ka level kaise badhega?","Roz thoda practice + notes","Ek din me sab","Sirf padh kar","Bina practice","Consistency hi progress hai."]]}
-async function fetchSheet(name){const u=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}`;const r=await fetch(u);const t=await r.text();const j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));return j.table.rows.map(row=>row.c.map(c=>c?(c.f??c.v??""):""));}
-async function load(){try{const [s,t,c]=await Promise.all([fetchSheet("Skills"),fetchSheet("Topics"),fetchSheet("Courses")]);if(t.length>5){DATA={skills:s,topics:t,courses:c};document.getElementById('src').textContent="Live data: Google Sheet";}else throw 0;}catch(e){document.getElementById('src').textContent="Saved data (sheet public share karo live ke liye)";}render();}
-function skillPct(name){const ts=DATA.topics.filter(x=>x[1]===name);if(!ts.length)return 0;const sum=ts.reduce((a,x)=>a+((+x[4]||0)+(+x[5]||0))/10,0);return Math.round(sum/ts.length*100);}
-function render(){document.getElementById('skills').innerHTML=DATA.skills.map(s=>{const p=skillPct(s[1]);return `<p><b>${s[1]}</b> <span class="tag">${s[2]||""}</span> ${p}%</p><div class="bar"><div class="fill" style="width:${p}%"></div></div>`}).join('');
-document.getElementById('roadmap').innerHTML=ROADMAP.map((r,i)=>`${i+1}. <b>${r}</b> (${skillPct(r)}%)`).join(' → ');
-const f=document.getElementById('filter');DATA.skills.forEach(s=>{const o=document.createElement('option');o.value=o.textContent=s[1];f.appendChild(o)});
-const q=document.getElementById('quizTopic');DATA.topics.forEach(t=>{const o=document.createElement('option');o.value=o.textContent=t[2];q.appendChild(o)});
-renderTopics();
-document.getElementById('courses').innerHTML=DATA.courses.map(c=>`<p><b>${c[2]}</b> — ${c[1]} · ${c[3]} · ${c[4]} · ${c[6]} ${c[7]?`· <a href="${c[7]}" target="_blank">Link</a>`:""}</p>`).join('');
-document.getElementById('map').innerHTML="<table><tr><th>System</th><th>Kya karta hai</th><th>Call ka rasta</th><th>Status</th><th>Kya seekho</th></tr>"+MAP.map(m=>`<tr><td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${m[4]}</td></tr>`).join('')+"</table>";}
-function renderTopics(){const v=document.getElementById('filter').value;const ts=DATA.topics.filter(t=>!v||t[1]===v);
-document.getElementById('topics').innerHTML="<tr><th>Skill</th><th>Topic</th><th>Status</th><th>Knowledge</th><th>Practical</th></tr>"+ts.map(t=>`<tr><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]||0}/5</td><td>${t[5]||0}/5</td></tr>`).join('');}
-let quiz=[],qi=0,score=0;
-function startQuiz(){const t=document.getElementById('quizTopic').value;quiz=(QB[t]||genericQuiz(t)).map(q=>({q:q[0],opts:[q[1],q[2],q[3],q[4]].sort(()=>Math.random()-.5),ans:q[1],exp:q[5]}));qi=0;score=0;showQ();}
-function showQ(){const el=document.getElementById('quiz');if(qi>=quiz.length){el.innerHTML=`<p><b>Score: ${score}/${quiz.length} (${Math.round(score/quiz.length*100)}%)</b> ${score/quiz.length<0.6?'<span class="warn">Weak area — kal revision karo</span>':'<span class="ok">Badhiaya!</span>'}</p>`;return;}const q=quiz[qi];el.innerHTML=`<p><b>Sawal ${qi+1}/${quiz.length}:</b> ${q.q}</p>`+q.opts.map(o=>`<button onclick="answer(this,'${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')+`<div id="exp"></div>`;}
-function answer(btn,o){const q=quiz[qi];const ok=o===q.ans;if(ok)score++;document.getElementById('exp').innerHTML=`<p class="${ok?'ok':'warn'}">${ok?'Sahi jawab!':'Galat — sahi: '+q.ans}</p><p>${q.exp}</p><button onclick="qi++;showQ()">Agla sawal</button>`;}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function fetchSheet(name){const u=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}`;const r=await fetch(u);if(!r.ok)throw new Error(r.status);const t=await r.text();const j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));return j.table.rows.map(row=>(row.c||[]).map(c=>c?(c.f??c.v??""):""));}
+async function load(){
+  try{
+    const [s,t,c]=await Promise.all([fetchSheet("Skills"),fetchSheet("Topics"),fetchSheet("Courses")]);
+    if(t.length>5){DATA={skills:s,topics:t,courses:c};$("src").textContent="Live data · Google Sheet";$("srcDot").classList.add("live");}
+    else throw new Error("empty");
+  }catch(e){$("src").textContent="Saved data dikh raha hai";}
+  render();
+}
+function skillTopics(name){return DATA.topics.filter(x=>x[1]===name);}
+function skillPct(name){const ts=skillTopics(name);if(!ts.length)return 0;const sum=ts.reduce((a,x)=>a+((+x[4]||0)+(+x[5]||0))/10,0);return Math.round(sum/ts.length*100);}
+function statusTag(s){
+  const m={not_started:["Not started","gray"],learning:["Learning","amber"],practising:["Practising",""],completed:["Completed","green"]};
+  const v=m[s]||[s||"—","gray"];return `<span class="tag ${v[1]}">${esc(v[0])}</span>`;
+}
+function dots(n){n=Math.max(0,Math.min(5,+n||0));let h='<span class="dots">';for(let i=1;i<=5;i++)h+=`<i class="${i<=n?'on':''}"></i>`;return h+`</span><span class="level">${n}/5</span>`;}
+function render(){
+  const total=DATA.topics.length;
+  const started=DATA.topics.filter(t=>t[3]&&t[3]!=="not_started").length;
+  const done=DATA.topics.filter(t=>t[3]==="completed").length;
+  const overall=DATA.skills.length?Math.round(DATA.skills.reduce((a,s)=>a+skillPct(s[1]),0)/DATA.skills.length):0;
+  $("navSkills").textContent=DATA.skills.length;$("navTopics").textContent=total;$("navCourses").textContent=DATA.courses.length;
+  $("stats").innerHTML=`
+    <div class="stat"><div class="ring" style="--p:${overall}"><b>${overall}%</b></div><div><div class="num">Overall</div><div class="lbl">sab skills mila kar</div></div></div>
+    <div class="stat"><div><div class="num">${DATA.skills.length}</div><div class="lbl">Skills</div></div></div>
+    <div class="stat"><div><div class="num">${started}<span style="color:var(--muted);font-size:16px"> / ${total}</span></div><div class="lbl">Topics shuru kiye</div></div></div>
+    <div class="stat"><div><div class="num">${done}</div><div class="lbl">Topics completed</div></div></div>`;
+  $("skillGrid").innerHTML=DATA.skills.map(s=>{
+    const p=skillPct(s[1]),ts=skillTopics(s[1]),st=ts.filter(t=>t[3]&&t[3]!=="not_started").length;
+    return `<article class="skill"><div class="skill-top"><div><h4>${esc(s[1])}</h4><div class="meta">${esc(s[2]||"")}</div></div><div class="pct">${p}%</div></div>
+    <div class="bar"><div class="fill" style="width:${p}%"></div></div>
+    <div class="foot"><span>${st}/${ts.length} topics shuru</span><span>${p===0?"Shuruaat baaki":p<40?"Seekh rahe ho":p<75?"Achha progress":"Mazboot"}</span></div></article>`;
+  }).join("");
+  $("road").innerHTML=ROADMAP.map((r,i)=>{
+    const p=skillPct(r);
+    return `<div class="step ${p>=75?'done':''}"><div class="n">${p>=75?'✓':i+1}</div>
+    <div class="body"><div><b>${esc(r)}</b><div class="sub">${i===0?"Sabse pehle yahi mazboot karo":p===0?"Abhi shuru nahi":"Chal raha hai"}</div></div>
+    <div class="mini"><div class="bar"><div class="fill" style="width:${p}%"></div></div><span>${p}% complete</span></div></div></div>`;
+  }).join("");
+  const f=$("filter");f.length=1;
+  DATA.skills.forEach(s=>{const o=document.createElement("option");o.value=o.textContent=s[1];f.appendChild(o);});
+  const q=$("quizTopic");q.innerHTML="";
+  DATA.topics.forEach(t=>{const o=document.createElement("option");o.value=o.textContent=t[2];q.appendChild(o);});
+  renderTopics();
+  $("courseGrid").innerHTML=DATA.courses.map(c=>`<article class="course">
+    <div class="row"><span class="tag">${esc(c[1])}</span><span class="tag ${c[4]==='free'?'green':'amber'}">${c[4]==='free'?'Free':'Paid'}</span><span class="tag gray">${esc(c[6]||'planned')}</span></div>
+    <h4>${esc(c[2])}</h4><p>${esc(c[8]||"")}</p>
+    <div class="row" style="justify-content:space-between"><span style="color:var(--muted);font-size:12px">${esc(c[3]||"")} · ${esc(c[5]||"")}</span>
+    ${c[7]?`<a class="open" href="${esc(c[7])}" target="_blank" rel="noopener">Course kholo →</a>`:`<span style="color:var(--muted);font-size:12px">Udemy par naam search karo</span>`}</div></article>`).join("");
+  const badge={confirmed:'<span class="tag green">Confirmed</span>',appears:'<span class="tag amber">Appears direct</span>',unconfirmed:'<span class="tag red">Unconfirmed</span>'};
+  $("mapBody").innerHTML=MAP.map(m=>`<tr><td><b>${esc(m[0])}</b></td><td>${esc(m[1])}</td><td>${esc(m[2])}</td><td>${badge[m[3]]||esc(m[3])}</td><td>${esc(m[4])}</td></tr>`).join("");
+}
+function renderTopics(){
+  const v=$("filter").value,st=$("statusFilter").value,q=$("search").value.trim().toLowerCase();
+  const ts=DATA.topics.filter(t=>(!v||t[1]===v)&&(!st||t[3]===st)&&(!q||String(t[2]).toLowerCase().includes(q)));
+  $("topicCount").textContent=`${ts.length} topics dikh rahe hain`;
+  $("topicBody").innerHTML=ts.length?ts.map(t=>`<tr><td><b>${esc(t[2])}</b></td><td>${esc(t[1])}</td><td>${statusTag(t[3])}</td><td>${dots(t[4])}</td><td>${dots(t[5])}</td></tr>`).join("")
+    :`<tr><td colspan="5" class="empty">Is filter me koi topic nahi mila.</td></tr>`;
+}
+["filter","statusFilter"].forEach(id=>$(id).addEventListener("change",renderTopics));
+$("search").addEventListener("input",renderTopics);
+/* Quiz */
+let quiz=[],qi=0,score=0,quizName="";
+function startQuiz(){
+  quizName=$("quizTopic").value;
+  quiz=(QB[quizName]||genericQuiz(quizName)).map(q=>({q:q[0],opts:[q[1],q[2],q[3],q[4]].sort(()=>Math.random()-.5),ans:q[1],exp:q[5]}));
+  qi=0;score=0;showQ();
+  $("quizArea").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function showQ(){
+  const el=$("quizArea");
+  if(qi>=quiz.length){
+    const pc=Math.round(score/quiz.length*100),weak=pc<60;
+    el.innerHTML=`<div class="score"><div class="ring" style="--p:${pc};width:96px;height:96px;margin:0 auto 12px"><b style="font-size:20px">${pc}%</b></div>
+    <div class="big">${score} / ${quiz.length}</div>
+    <p style="color:var(--muted)">${esc(quizName)}</p>
+    <p>${weak?'<span class="tag red">Weak area</span> Kal is topic ka revision karo, phir dobara quiz do.':'<span class="tag green">Badhiaya!</span> Ye topic pakka ho raha hai.'}</p>
+    <button class="btn" onclick="startQuiz()">Dobara quiz do</button></div>`;
+    return;
+  }
+  const q=quiz[qi],keys=["A","B","C","D"];
+  el.innerHTML=`<div class="qmeta"><span>${esc(quizName)}</span><span>Sawal ${qi+1} / ${quiz.length} · Score ${score}</span></div>
+  <div class="qbar"><div style="width:${qi/quiz.length*100}%"></div></div>
+  <p class="question">${esc(q.q)}</p>
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-opt="${esc(o)}"><span class="key">${keys[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+  <div id="feedback"></div>`;
+  el.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>answer(b,b.dataset.opt)));
+}
+function answer(btn,o){
+  const q=quiz[qi],ok=o===q.ans;if(ok)score++;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.opt===q.ans)b.classList.add("correct");});
+  if(!ok)btn.classList.add("wrong");
+  $("feedback").innerHTML=`<div class="feedback ${ok?'ok':'no'}"><b>${ok?"Sahi jawab!":"Galat — sahi jawab upar green me hai."}</b>
+  <p>${esc(q.exp)}</p><button class="btn" onclick="qi++;showQ()">${qi+1>=quiz.length?"Result dekho":"Agla sawal"} →</button></div>`;
+}
+/* Active nav */
+const secs=["dashboard","skills","roadmap","topics","courses","quiz","project"];
+addEventListener("scroll",()=>{
+  let cur="dashboard";
+  secs.forEach(id=>{const e=$(id);if(e&&e.getBoundingClientRect().top<180)cur=id;});
+  document.querySelectorAll("#nav a,#mobilebar a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+cur));
+},{passive:true});
 load();
-</script></body></html>
+</script>
+</body>
+</html>
