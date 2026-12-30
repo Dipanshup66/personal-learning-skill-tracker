@@ -262,7 +262,22 @@ function seedFrom(rows){
 }
 let S;
 try{const raw=localStorage.getItem(LS_KEY);S=raw?JSON.parse(raw):null;}catch(e){S=null;}
-if(!S||!S.skills)S=seedFrom(FALLBACK);
+function normalizeState(){
+  const seed=seedFrom(FALLBACK);
+  if(!S||typeof S!=="object")S=seed;
+  ["skills","topics","courses","logs","notes","revisions","quizScores","activity"].forEach(k=>{if(!Array.isArray(S[k]))S[k]=seed[k]||[];});
+  if(!S.settings||typeof S.settings!=="object")S.settings=seed.settings;
+  S.settings={...seed.settings,...S.settings};
+  // Purana/corrupt local data ho to fallback ke missing skill/topic/course wapas jodo (Java kabhi gayab nahi)
+  seed.skills.forEach(x=>{if(!S.skills.some(y=>y.name===x.name))S.skills.push(x);});
+  seed.topics.forEach(x=>{if(!S.topics.some(y=>y.name===x.name&&y.skill===x.skill))S.topics.push(x);});
+  seed.courses.forEach(x=>{if(!S.courses.some(y=>y.title===x.title&&y.skill===x.skill))S.courses.push(x);});
+  // Java hamesha pehle
+  const rank=n=>{const i=["Java","SQL","Git & GitHub","Spring Boot","REST APIs","Hibernate / JPA","Spring Security","JavaScript / TypeScript","React","Angular","Docker","Microservices"].indexOf(n);return i<0?99:i;};
+  S.skills.sort((a,b)=>rank(a.name)-rank(b.name)||String(a.name).localeCompare(String(b.name)));
+  return S;
+}
+normalizeState();
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
 function act(text){S.activity.unshift({id:nid(),date:today(),text});S.activity=S.activity.slice(0,60);}
 
@@ -350,7 +365,9 @@ addEventListener("keydown",e=>{
 
 /* ============ Sheet sync ============ */
 async function fetchSheet(name){const u=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name)}`;
-  const r=await fetch(u);if(!r.ok)throw new Error(r.status);const t=await r.text();
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),6000);
+  let r;try{r=await fetch(u,{signal:ctl.signal});}finally{clearTimeout(timer);}
+  if(!r.ok)throw new Error(r.status);const t=await r.text();
   const j=JSON.parse(t.substring(t.indexOf("{"),t.lastIndexOf("}")+1));
   return j.table.rows.map(row=>(row.c||[]).map(c=>c?(c.f??c.v??""):"")).filter(r=>r.some(x=>String(x).trim()!==""));}
 async function syncSheet(manual){
@@ -358,11 +375,12 @@ async function syncSheet(manual){
     const [sk,tp,cs]=await Promise.all([fetchSheet("Skills"),fetchSheet("Topics"),fetchSheet("Courses")]);
     if(tp.length<5)throw new Error("empty");
     const fresh=seedFrom({skills:sk.slice(1),topics:tp.slice(1),courses:cs.slice(1)});
+    if(fresh.skills.length<5||!fresh.skills.some(x=>x.name==="Java")||fresh.topics.length<20)throw new Error("invalid sheet data");
     // merge: sheet wins for base fields, local assessment kept by topic name+skill
     fresh.topics.forEach(ft=>{const lt=S.topics.find(t=>t.name===ft.name&&t.skill===ft.skill);
       if(lt&&lt.confidence)Object.assign(ft,{confidence:lt.confidence,theory:lt.theory,realProject:lt.realProject,interview:lt.interview,lastStudied:lt.lastStudied,parent:lt.parent});});
     const keep={logs:S.logs,notes:S.notes,revisions:S.revisions,quizScores:S.quizScores,activity:S.activity,settings:S.settings};
-    S=Object.assign(fresh,keep);save();
+    S=Object.assign(fresh,keep);normalizeState();save();
     $("src").textContent="Live data · Google Sheet";$("srcDot").classList.add("live");
     if(manual){toast("Google Sheet se data sync ho gaya");go();}
   }catch(e){$("src").textContent="Saved data (local)";if(manual)toast("Sheet sync nahi hua — saved data dikh raha hai","warn");}
@@ -412,7 +430,7 @@ function weekBars(){
   return `<div class="bars">${days.map(x=>`<div class="bcol" title="${fmtDate(x.d)}: ${x.mins} min"><span class="bv">${x.mins||""}</span><div class="bf ${x.d===today()?"today":""}" style="height:${Math.max(3,x.mins/max*100)}%"></div><span class="bl">${x.label}</span></div>`).join("")}</div>`;
 }
 function skillBars(){
-  return [...S.skills].sort((a,b)=>skillPct(b.name)-skillPct(a.name)).map(s=>{const p=skillPct(s.name);
+  return [...S.skills].sort((a,b)=>skillPct(b.name)-skillPct(a.name)||ROADMAP.indexOf(a.name)-ROADMAP.indexOf(b.name)).map(s=>{const p=skillPct(s.name);
     return `<div class="hbar-row"><span>${esc(s.name)}</span><div class="bar ${p>=65?"green":p>=30?"":"amber"}"><i style="width:${p}%"></i></div><b>${p}%</b></div>`;}).join("");
 }
 
@@ -494,7 +512,7 @@ function renderCourses(){
 }
 function setCourseStatus(id,v){const c=S.courses.find(x=>x.id===id);if(c){c.status=v;act(`Course "${c.title}" → ${v.replace("_"," ")}`);save();toast("Course status update ho gaya");}}
 
-let skillSearch="",skillCat="",skillSort="name",expanded={};
+let skillSearch="",skillCat="",skillSort="roadmap",expanded={sk1:true};
 PAGES.skills=function(){
   const cats=[...new Set(S.skills.map(s=>s.cat))];
   $("content").innerHTML=`
@@ -503,7 +521,7 @@ PAGES.skills=function(){
     <input class="grow" id="skSearch" placeholder="Skill ya topic search karo…" value="${esc(skillSearch)}" oninput="skillSearch=this.value;renderSkillList()">
     <select onchange="skillCat=this.value;renderSkillList()"><option value="">Sab categories</option>${cats.map(c=>`<option ${skillCat===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
     <select onchange="skillSort=this.value;renderSkillList()">
-      <option value="name" ${skillSort==="name"?"selected":""}>Naam se sort</option>
+      <option value="roadmap" ${skillSort==="roadmap"?"selected":""}>Seekhne ke order se (Java pehle)</option><option value="name" ${skillSort==="name"?"selected":""}>Naam se sort</option>
       <option value="pct" ${skillSort==="pct"?"selected":""}>Progress se sort</option>
       <option value="topics" ${skillSort==="topics"?"selected":""}>Topics se sort</option></select>
     <button class="btn" onclick="addSkill()">＋ Skill add karo</button>
@@ -529,7 +547,8 @@ function renderSkillList(){
     (!skillSearch||s.name.toLowerCase().includes(skillSearch.toLowerCase())||skillTopics(s.name).some(t=>t.name.toLowerCase().includes(skillSearch.toLowerCase()))));
   if(skillSort==="pct")list.sort((a,b)=>skillPct(b.name)-skillPct(a.name));
   else if(skillSort==="topics")list.sort((a,b)=>skillTopics(b.name).length-skillTopics(a.name).length);
-  else list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(skillSort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
+  else list.sort((a,b)=>{const ra=ROADMAP.indexOf(a.name),rb=ROADMAP.indexOf(b.name);return (ra<0?99:ra)-(rb<0?99:rb)||a.name.localeCompare(b.name);});
   if(!list.length){$("skillList").innerHTML=`<div class="card">${emptyState("","Koi skill nahi mili. Search badlo ya nayi skill add karo.",`<button class="btn sm" onclick="addSkill()">Skill add karo</button>`)}</div>`;return;}
   $("skillList").innerHTML=`<div class="tbl-wrap"><table><thead><tr><th style="width:34px"></th><th>Skill</th><th>Level</th><th style="min-width:150px">Progress</th><th>Topics</th><th>Last studied</th><th style="width:76px"></th></tr></thead><tbody>`+
   list.map(s=>{
@@ -2770,10 +2789,16 @@ $("globalSearch").addEventListener("input",e=>{
 document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap"))$("searchResults").innerHTML="";});
 
 /* Init */
-setTheme(S.settings.theme||"dark");
-$("profileBtn").textContent=(S.settings.name||"D").charAt(0).toUpperCase();
-go();
-syncSheet(false).then(()=>{if(["dashboard","skills","courses","mylearning","roadmap","topic"].includes(route))go();});
+try{
+  normalizeState();
+  setTheme(S.settings.theme||"dark");
+  $("profileBtn").textContent=(S.settings.name||"D").charAt(0).toUpperCase();
+  go(); // fallback/local data turant render — Sheet ka intezaar nahi
+}catch(e){
+  try{S=seedFrom(FALLBACK);normalizeState();go();}
+  catch(e2){$("content").innerHTML="<div class=\"empty\">Data load nahi hua. Page refresh karo.</div>";}
+}
+syncSheet(false).then(()=>{if(["dashboard","skills","courses","mylearning","roadmap","topic"].includes(route))go();}).catch(()=>{});
 </script>
 </body>
 </html>
