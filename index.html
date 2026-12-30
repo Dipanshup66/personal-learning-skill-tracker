@@ -316,17 +316,17 @@ function formModal(title,hint,fields,onSubmit){
 
 /* ============ Navigation ============ */
 const NAV=[
- ["",[["dashboard","▦","Dashboard"],["mylearning","◎","Learning"],["skills","≡","Skills"],["revision","↻","Revision"],["analytics","◔","Analytics"],["notes","▤","Notes"]]],
+ ["",[["dashboard","▦","Dashboard"],["mylearning","◎","Learning"],["courses","▶","Courses — Seekho"],["skills","≡","Skills"],["revision","↻","Revision"],["analytics","◔","Analytics"],["notes","▤","Notes"]]],
  ["Track",[["log","✎","Daily Log"],["weak","△","Weak Areas"],["quiz","?","Quiz"],["roadmap","→","Roadmap"],["project","⬡","Project Map"]]],
  ["",[["settings","⚙","Settings"]]]
 ];
-const TITLES={dashboard:"Dashboard",mylearning:"My Learning",skills:"Skills",analytics:"Analytics",log:"Daily Log",revision:"Revision",weak:"Weak Areas",notes:"Notes",quiz:"Quiz",roadmap:"Roadmap",project:"Project Map",settings:"Settings",topic:"Topic"};
+const TITLES={dashboard:"Dashboard",mylearning:"My Learning",courses:"Courses — Seekho",skills:"Skills",analytics:"Analytics",log:"Daily Log",revision:"Revision",weak:"Weak Areas",notes:"Notes",quiz:"Quiz",roadmap:"Roadmap",project:"Project Map",settings:"Settings",topic:"Topic"};
 let route="dashboard",routeArg="";
 function renderNav(){
-  const counts={skills:S.skills.length,revision:dueTopics().length,weak:weakTopics().length,notes:S.notes.length,log:S.logs.length};
+  const counts={courses:S.courses.length,skills:S.skills.length,revision:dueTopics().length,weak:weakTopics().length,notes:S.notes.length,log:S.logs.length};
   $("nav").innerHTML=NAV.map(([sec,items])=>`<div class="sec">${sec}</div>`+items.map(([id,ico,lbl])=>
     `<a href="#${id}" class="${route===id?"active":""}"><span class="ico">${ico}</span><span class="lbl">${lbl}</span>${counts[id]?`<span class="cnt">${counts[id]}</span>`:""}</a>`).join("")).join("");
-  $("mobilebar").innerHTML=[["dashboard","▦","Home"],["mylearning","◎","Learning"],["skills","≡","Skills"],["revision","↻","Revision"],["notes","▤","Notes"]].map(([id,ico,lbl])=>
+  $("mobilebar").innerHTML=[["dashboard","▦","Home"],["courses","▶","Courses"],["skills","≡","Skills"],["revision","↻","Revision"],["mylearning","◎","Learning"]].map(([id,ico,lbl])=>
     `<a href="#${id}" class="${route===id?"active":""}"><span class="ico">${ico}</span>${lbl}</a>`).join("");
   const nb=dueTopics().length;$("notifBadge").style.display=nb?"grid":"none";$("notifBadge").textContent=nb;
 }
@@ -363,6 +363,38 @@ async function syncSheet(manual){
 function topicItem(t,extra){
   return `<div class="list-item" style="cursor:pointer" onclick="openTopic('${t.id}')"><div class="li-main"><b>${esc(t.name)}</b><span>${esc(t.skill)} · ${topicScore(t)}% knowledge</span></div>
   ${extra||statusTag(t.status)}<button class="btn ghost sm open-btn" onclick="event.stopPropagation();openTopic('${t.id}')">Open ›</button></div>`;
+}
+
+function coursesForSkill(skill){return S.courses.filter(c=>c.skill===skill);}
+function courseCard(c){
+  return `<div class="card" style="background:var(--card2)">
+    <div class="row" style="flex-wrap:wrap;gap:6px"><span class="tag">${esc(c.skill)}</span>
+    <span class="tag ${c.kind==="free"?"green":"amber"}">${c.kind==="free"?"Free":"Paid"}</span><span class="tag gray">${esc(c.level)}</span>
+    <span class="tag gray">${esc((c.status||"planned").replace("_"," "))}</span></div>
+    <h3 style="margin-top:11px;font-size:14.5px">${esc(c.title)}</h3><p class="hint">${esc(c.why)}</p>
+    <div class="row spread"><span style="color:var(--muted);font-size:12px">${esc(c.provider)}</span>
+    <select aria-label="Course status" onchange="setCourseStatus('${c.id}',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--input);color:var(--text)">
+      ${["planned","in_progress","completed"].map(x=>`<option value="${x}" ${c.status===x?"selected":""}>${x.replace("_"," ")}</option>`).join("")}</select></div>
+    <div style="margin-top:11px">${c.url?`<a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">▶ Open course — seekhna shuru karo</a>`:`<span style="color:var(--muted);font-size:12px">Udemy par exact naam search karo: <b>${esc(c.title)}</b></span>`}</div></div>`;
+}
+function courseLine(c){
+  return `<div class="list-item"><div class="li-main"><b>${esc(c.title)}</b><span>${esc(c.provider)} · ${c.kind==="free"?"Free":"Paid"} · ${esc(c.level)}</span></div>
+  ${c.url?`<a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">▶ Open course</a>`:`<span class="tag gray">Udemy par search karo</span>`}</div>`;
+}
+function relatedCoursesHtml(skill,title){
+  const cs=coursesForSkill(skill);
+  if(!cs.length)return `<div class="guide-sec"><h4>${esc(title||"Is skill ke courses")}</h4><p class="hint">Is skill ka course abhi list me nahi hai. <a href="#courses">Sab courses dekho</a></p></div>`;
+  return `<div class="guide-sec"><h4>${esc(title||("Is skill ke courses — "+skill))}</h4>
+  <p class="hint">Seekhne ka tareeka: pehle course kholo, phir yahan topic guide padho, code khud likho, phir quiz do.</p>
+  ${cs.map(courseLine).join("")}</div>`;
+}
+function nextCourses(limit){
+  const order={in_progress:0,planned:1,completed:2};
+  return [...S.courses].sort((a,b)=>{
+    const d=(order[a.status]??1)-(order[b.status]??1);if(d)return d;
+    const ra=ROADMAP.indexOf(a.skill),rb=ROADMAP.indexOf(b.skill);
+    return (ra<0?99:ra)-(rb<0?99:rb)||((a.kind==="free"?0:1)-(b.kind==="free"?0:1));
+  }).slice(0,limit||3);
 }
 function weekBars(){
   const days=[];for(let i=6;i>=0;i--){const d=addDays(today(),-i);
@@ -403,8 +435,10 @@ PAGES.dashboard=function(){
       ${S.logs.length?weekBars():emptyState("◷","Abhi koi learning log nahi hai. Aaj ka pehla log bharo.",`<button class="btn sm" onclick="addLog()">＋ Log add karo</button>`)}</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="card"><h3>Continue Learning</h3><p class="hint">${nextRoad?`Roadmap ka agla focus: <b>${esc(nextRoad.name)}</b>`:"Roadmap poora mazboot hai."}</p>
-      ${cont.length?cont.map(t=>topicItem(t)).join(""):emptyState("◎","Koi topic shuru nahi kiya. Roadmap se pehla topic uthao.",`<button class="btn sm" onclick="location.hash='roadmap'">Roadmap kholo</button>`)}</div>
+      <div class="card"><div class="row spread"><div><h3>Continue Learning — Course se seekho</h3><p class="hint">${nextRoad?`Roadmap ka agla focus: <b>${esc(nextRoad.name)}</b>. Neeche course kholo aur seekhna shuru karo.`:"Roadmap poora mazboot hai."}</p></div>
+      <button class="btn ghost sm" onclick="location.hash='courses'">Sab courses</button></div>
+      ${cont.length?cont.map(t=>topicItem(t)).join(""):""}
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${nextCourses(3).map(courseCard).join("")}</div></div>
       <div class="card"><h3>Topics Pending Revision</h3><p class="hint">Aaj ya pehle due hain.</p>
       ${dueTopics().length?dueTopics().slice(0,5).map(t=>topicItem(t,`<span class="tag ${t.nextRevision<today()?"red":"amber"}">${t.nextRevision<today()?"Overdue":"Aaj due"}</span>`)).join(""):emptyState("✓","Koi revision due nahi hai. Badhiaya!")}</div>
       <div class="card"><h3>Weak Areas</h3><p class="hint">Kam confidence ya kam practical wale topics.</p>
@@ -425,26 +459,30 @@ PAGES.mylearning=function(){
     <div class="card"><h3>Roadmap — Pehle Kya Seekho</h3><p class="hint">Sahi order, ek ke baad ek.</p>
     ${ROADMAP.map((r,i)=>{const p=skillPct(r);const cur=p<75&&ROADMAP.slice(0,i).every(x=>skillPct(x)>=75);
       return `<div class="step ${p>=75?"done":cur?"cur":""}"><div class="n">${p>=75?"✓":i+1}</div>
-      <div class="li-main"><b>${esc(r)}</b><span>${p}% knowledge</span></div>
-      <button class="btn ghost sm" onclick="location.hash='skills'">Kholo</button></div>`;}).join("")}</div>
+      <div class="li-main"><b>${esc(r)}</b><span>${p}% knowledge${coursesForSkill(r)[0]?" · course: "+esc(coursesForSkill(r)[0].title):""}</span></div>
+      ${coursesForSkill(r)[0]&&coursesForSkill(r)[0].url?`<a class="btn sm" href="${esc(coursesForSkill(r)[0].url)}" target="_blank" rel="noopener">▶ Open course</a>`:`<button class="btn ghost sm" onclick="location.hash='courses'">Courses</button>`}</div>`;}).join("")}</div>
   </div>
   <div class="card"><div class="row spread"><div><h3>Courses</h3><p class="hint">Recommended courses — status badal sakte ho.</p></div>
   <select id="courseFilter" onchange="renderCourses()"><option value="">Sab skills</option>${S.skills.map(s=>`<option>${esc(s.name)}</option>`).join("")}</select></div>
   <div id="courseGrid" class="grid g3"></div></div>`;
   renderCourses();
 };
+PAGES.courses=function(){
+  $("content").innerHTML=`
+  <h2 class="pt">Courses — Yahan se seekho</h2>
+  <p class="sub">${S.courses.length} recommended courses. Course kholo, seekho, phir topic guide + practice + quiz se pakka karo.</p>
+  <div class="card" style="margin-bottom:16px"><h3>Seekhne ka sahi tareeka</h3>
+  <p class="hint" style="margin-bottom:0">1. Apni skill ka <b>Free</b> course pehle kholo &nbsp;→&nbsp; 2. Video/docs ke saath code khud likho &nbsp;→&nbsp; 3. Yahan us topic ki Guide padho &nbsp;→&nbsp; 4. Quiz do &nbsp;→&nbsp; 5. Course status <b>in progress / completed</b> mark karo.</p></div>
+  <div class="card"><div class="row spread"><div><h3>Sab Courses</h3><p class="hint">Skill ke hisaab se chhanto.</p></div>
+  <select id="courseFilter" onchange="renderCourses()"><option value="">Sab skills</option>${S.skills.map(s=>`<option>${esc(s.name)}</option>`).join("")}</select></div>
+  <div id="courseGrid" class="grid g3"></div></div>`;
+  renderCourses();
+};
 function renderCourses(){
+  const grid=$("courseGrid");if(!grid)return;
   const f=$("courseFilter")?$("courseFilter").value:"";
   const cs=S.courses.filter(c=>!f||c.skill===f);
-  $("courseGrid").innerHTML=cs.length?cs.map(c=>`<div class="card" style="background:var(--card2)">
-    <div class="row" style="flex-wrap:wrap;gap:6px"><span class="tag">${esc(c.skill)}</span>
-    <span class="tag ${c.kind==="free"?"green":"amber"}">${c.kind==="free"?"Free":"Paid"}</span><span class="tag gray">${esc(c.level)}</span></div>
-    <h3 style="margin-top:11px;font-size:14.5px">${esc(c.title)}</h3><p class="hint">${esc(c.why)}</p>
-    <div class="row spread"><span style="color:var(--muted);font-size:12px">${esc(c.provider)}</span>
-    <select onchange="setCourseStatus('${c.id}',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--input);color:var(--text)">
-      ${["planned","in_progress","completed"].map(s=>`<option value="${s}" ${c.status===s?"selected":""}>${s.replace("_"," ")}</option>`).join("")}</select></div>
-    <div style="margin-top:11px">${c.url?`<a class="btn ghost sm" href="${esc(c.url)}" target="_blank" rel="noopener">Course kholo →</a>`:`<span style="color:var(--muted);font-size:12px">Udemy par exact naam search karo</span>`}</div></div>`).join("")
-    :emptyState("▤","Is skill ka koi course nahi hai.");
+  grid.innerHTML=cs.length?cs.map(courseCard).join(""):emptyState("▤","Is skill ka koi course nahi hai.");
 }
 function setCourseStatus(id,v){const c=S.courses.find(x=>x.id===id);if(c){c.status=v;act(`Course "${c.title}" → ${v.replace("_"," ")}`);save();toast("Course status update ho gaya");}}
 
@@ -499,7 +537,8 @@ function renderSkillList(){
       <td style="color:var(--muted)">${fmtDate(last)}</td>
       <td><div class="row" style="gap:2px"><button class="mini-btn" title="Edit skill" onclick="event.stopPropagation();editSkill('${s.id}')">✎</button>
       <button class="mini-btn red" title="Delete skill" onclick="event.stopPropagation();deleteSkill('${s.id}')">✕</button></div></td></tr>
-    ${open?`<tr class="skill-exp"><td></td><td colspan="6">${topicTree(s.name,"",0)||emptyState("","Is skill me abhi topic nahi hai.")}
+    ${open?`<tr class="skill-exp"><td></td><td colspan="6">${relatedCoursesHtml(s.name,"Courses — "+s.name+" seekho")}
+      <h4 style="margin:14px 0 8px">Topics</h4>${topicTree(s.name,"",0)||emptyState("","Is skill me abhi topic nahi hai.")}
       <button class="btn ghost sm" style="margin-top:10px" onclick="addTopic('${esc(s.name)}','')">Topic add karo</button></td></tr>`:""}`;
   }).join("")+`</tbody></table></div>`;
 }
@@ -2124,6 +2163,7 @@ function guideHtml(t){
     <div class="guide-sec"><h4>5. Code example</h4>${codeBlock(t.name+" — example",g.code)}</div>
     <div class="guide-sec"><h4>6. Common galti</h4>${li(g.mistakes)}</div>
     <div class="guide-sec"><h4>7. Interview me kya poochhenge</h4>${li(g.interview)}</div>
+    ${relatedCoursesHtml(t.skill,"8. Course se seekho — "+t.skill)}
     <div class="row" style="flex-wrap:wrap;margin-top:14px">
       <button class="btn ghost sm" onclick="startQuizFor('${esc(t.name)}')">Is topic ka quiz do</button>
       <button class="btn ghost sm" onclick="markStudiedToday('${t.id}')">Guide padh liya — aaj padha ✓</button>
@@ -2472,7 +2512,8 @@ PAGES.roadmap=function(){
     <div class="li-main"><b>${esc(r)} ${cur?'<span class="tag">Abhi ka focus</span>':""}</b>
     <span>${p}% knowledge${next?" · agla topic: "+esc(next.name):" · sab topics completed"}</span></div>
     <div style="min-width:130px"><div class="bar ${p>=65?"green":""}"><i style="width:${p}%"></i></div></div>
-    ${next?`<button class="btn ghost sm" onclick="openTopic('${next.id}')">Shuru karo</button>`:""}</div>`;}).join("")}</div>`;
+    ${next?`<button class="btn ghost sm" onclick="openTopic('${next.id}')">Topic guide</button>`:""}</div>
+    <div style="margin:0 0 12px 44px">${coursesForSkill(r).length?coursesForSkill(r).map(courseLine).join(""):`<span class="hint">Is skill ka course list me nahi hai.</span>`}</div>`;}).join("")}</div>`;
 };
 
 /* Project map */
@@ -2581,7 +2622,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap"))$("sea
 setTheme(S.settings.theme||"dark");
 $("profileBtn").textContent=(S.settings.name||"D").charAt(0).toUpperCase();
 go();
-syncSheet(false).then(()=>{if(route==="dashboard"||route==="skills")go();});
+syncSheet(false).then(()=>{if(["dashboard","skills","courses","mylearning","roadmap","topic"].includes(route))go();});
 </script>
 </body>
 </html>
