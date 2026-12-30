@@ -2153,7 +2153,7 @@ function genericGuide(t){
 }
 /* Topic videos: "Skill|Topic" -> file in repo videos/ . Add new topic video here. */
 const TOPIC_VIDEOS={"Java|Inheritance":{src:"videos/java-inheritance-classroom-highlight.mp4",title:"Java Inheritance — classroom video"},"Java|Polymorphism":{src:"videos/java-polymorphism-classroom-highlight.mp4",fallback:"https://muse.ai/files/1490856940779702/2030201027955116/z6ndu8dqsjsr6161azkzmfvn/java-polymorphism-classroom-highlight.mp4",title:"Java Polymorphism — classroom video"},"Java|Abstraction":{src:"videos/java-abstraction-classroom.mp4",fallback:"https://muse.ai/files/1490856940779702/1839316040663732/8gq3gh6xaf9mgxr43qtplnk5/java-abstraction-classroom.mp4",title:"Java Abstraction — classroom video"}};
-function topicVideoHtml(t){const v=TOPIC_VIDEOS[t.skill+"|"+t.name];if(!v)return"";const src=typeof v==="string"?v:v.src;const fb=v.fallback||"";return `<div class="card" style="margin-top:16px"><h3>▶ Video — ${esc(v.title||t.name)}</h3><p class="hint">Pehle video dekho, phir neeche guide/notes padho aur code chalao.</p><video controls preload="metadata" playsinline title="${esc(v.title||t.name)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:8px;border:1px solid var(--line);background:#000" src="${src}" ${fb?`onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fb}'}"`:""}></video><p class="hint">Code ki highlighted line par dhyaan do — wahi line samjhai ja rahi hai.</p></div>`;}
+function topicVideoHtml(t){const v=TOPIC_VIDEOS[t.skill+"|"+t.name];if(!v)return"";const src=typeof v==="string"?v:v.src;const fb=v.fallback||"";return `<div class="card" id="sec-video" style="margin-top:16px"><h3>▶ Video — ${esc(v.title||t.name)}</h3><p class="hint">Pehle video dekho, phir neeche guide/notes padho aur code chalao.</p><video controls preload="metadata" playsinline title="${esc(v.title||t.name)}" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:8px;border:1px solid var(--line);background:#000" src="${src}" ${fb?`onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fb}'}"`:""}></video><p class="hint">Code ki highlighted line par dhyaan do — wahi line samjhai ja rahi hai.</p></div>`;}
 
 /* ===== Full Notes + Code Runner (sab content site ke andar) ===== */
 const NOTES_EXTRA={
@@ -2178,7 +2178,7 @@ const NOTES_EXTRA={
 function notesHtml(t,g){
   const extra=NOTES_EXTRA[t.skill+"|"+t.name]||[];
   const li=a=>`<ul class="guide-list">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
-  return `<div class="guide-sec"><h4>Notes — poora topic ek jagah</h4>
+  return `<div class="card" id="sec-notes" style="margin-top:16px"><h3>📝 Notes — poora topic ek jagah</h3>
   <div class="notes-box">
     <h5>Saransh</h5><p>${esc(g.what)}</p>
     <h5>Kyoon zaroori hai</h5><p>${esc(g.why)}</p>
@@ -2207,7 +2207,7 @@ function runnerStarter(t,g){
 function runnerHtml(t,g){
   const lang=runnerLang(t);
   const label=lang==="java"?"Java compiler — online (Piston), thoda samay lag sakta hai":lang==="sql"?"SQL — browser ke andar chalta hai, sample tables taiyaar hain":"JavaScript — browser ke andar chalta hai";
-  return `<div class="guide-sec"><h4>Code chalao — yahi run karo, badal kar dekho</h4>
+  return `<div class="card" id="sec-code" style="margin-top:16px"><h3>💻 Code chalao — compiler, yahi run karo</h3>
   <div class="runner">
     <div class="runner-head"><span>${esc(label)}</span>
       <span class="row" style="gap:6px">
@@ -2291,7 +2291,7 @@ function guideHtml(t){
   const parent=t.parent?S.topics.find(x=>x.id===t.parent):null;
   const li=arr=>`<ul class="guide-list">${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   const ol=arr=>`<ol class="guide-list">${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
-  return `<div class="card guide" style="margin-top:16px">
+  return `<div class="card guide" id="sec-guide" style="margin-top:16px">
     <div class="row spread" style="flex-wrap:wrap;gap:10px">
       <div><h3>Guide — Kaise karein</h3><p class="hint" style="margin-bottom:0">${esc(t.skill)}${parent?" · "+esc(parent.name):""} · ${esc(t.name)} — naya aadmi bhi yahan se shuru karke kar sakta hai.</p></div>
       <span class="tag">${GUIDES[t.skill+"|"+t.name]?"Detailed guide":"Step-by-step guide"}</span>
@@ -2302,8 +2302,6 @@ function guideHtml(t){
     <div class="guide-sec"><h4>3. Setup / Dependency</h4>${codeBlock("Setup",g.setup)}</div>
     <div class="guide-sec"><h4>4. Step-by-step kaise karein</h4>${ol(g.steps)}</div>
     <div class="guide-sec"><h4>5. Code example</h4>${codeBlock(t.name+" — example",g.code)}</div>
-    ${notesHtml(t,g)}
-    ${runnerHtml(t,g)}
     <div class="guide-sec"><h4>6. Common galti</h4>${li(g.mistakes)}</div>
     <div class="guide-sec"><h4>7. Interview me kya poochhenge</h4>${li(g.interview)}</div>
     ${relatedCoursesHtml(t.skill,"8. Course se seekho — "+t.skill)}
@@ -2328,7 +2326,16 @@ PAGES.topic=function(){
     <div><h2 class="pt">${esc(t.name)}</h2><p class="sub" style="margin-bottom:0">${esc(t.skill)} · ${esc(t.desc||"Is topic ki gehrai yahan naapo.")}</p></div>
     <div class="row"><span class="tag">${levelName(t)}</span>${statusTag(t.status)}</div>
   </div>
+  <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0">
+    <button class="btn sm" onclick="document.getElementById('sec-video')?.scrollIntoView({behavior:'smooth'})">▶ Video</button>
+    <button class="btn sm" onclick="document.getElementById('sec-notes').scrollIntoView({behavior:'smooth'})">📝 Notes</button>
+    <button class="btn sm" onclick="document.getElementById('sec-code').scrollIntoView({behavior:'smooth'})">💻 Code chalao</button>
+    <button class="btn ghost sm" onclick="document.getElementById('sec-guide').scrollIntoView({behavior:'smooth'})">Guide</button>
+    <button class="btn ghost sm" onclick="startQuizFor('${esc(t.name)}')">Quiz</button>
+  </div>
   ${topicVideoHtml(t)}
+  ${notesHtml(t,guideFor(t))}
+  ${runnerHtml(t,guideFor(t))}
   <div class="grid g-main" style="margin-top:18px">
     <div class="card"><h3>Knowledge Assessment</h3>
     <p class="hint">Score sirf checkbox se nahi banta — confidence, theory, practical, real project aur interview readiness sab ginte hain.</p>
