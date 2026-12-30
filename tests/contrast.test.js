@@ -9,3 +9,6 @@ if(!s.includes('class="course-pct"'))throw new Error('big course % missing');
 console.log('PASS contrast white: all pairs >= 4.5:1');
 if(!s.includes('Dashboard first card (plat-hero'))throw new Error('dashboard hero visibility fix missing');
 if(!s.includes('Header/topbar icons visibility fix'))throw new Error('topbar icon fix missing');
+if(!s.includes('Notes/guide/quiz visibility fix'))throw new Error('notes visibility fix missing');
+[['#1D2939','#FFFFFF'],['#175CD3','#FFFFFF'],['#054F31','#ECFDF3'],['#7A271A','#FEF3F2'],['#101B3D','#FFFFFF'],['#FFFFFF','#101B3D']].forEach(([a,b])=>{const r=cr(a,b);console.log('notes',a,b,r.toFixed(2));if(r<4.5)throw new Error('notes low contrast '+a+' '+b)});
+console.log('PASS notes/guide/quiz contrast');
