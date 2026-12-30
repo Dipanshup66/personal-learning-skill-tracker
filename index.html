@@ -595,6 +595,49 @@ body.home-redesign .mobilebar a .ico svg{width:22px;height:22px;stroke-width:1.8
 body.home-redesign .mobilebar a .lbl{font-size:11px;font-weight:700;line-height:1}
 body.home-redesign .mobilebar a.active{color:#04122B;background:linear-gradient(90deg,#2E7CF6,#22C3EE)}
 body.home-redesign .mobilebar a.active .ico svg{stroke-width:2.2}
+
+/* ===== Contrast / visibility fix (WCAG readable on dark) ===== */
+:root,[data-theme="dark"],[data-theme="light"]{--bg:#060B1A;--sidebar:#0A1226;--card:#101C3C;--card2:#16244A;--line:#33477A;--accent:#5EA8FF;--accent2:#22C3EE;--success:#4ADE9E;--warning:#FFC95C;--danger:#FF8A8A;--text:#F4F7FF;--muted:#B9C6E2;--input:#0B1730}
+body,body.home-redesign{color:#F4F7FF}
+.card,.plat-stat,.road-card{background:linear-gradient(180deg,#122040,#0E1A38);border-color:#33477A;color:#F4F7FF}
+.card .card,.notes-box,.feedback,.opt,.guide-code,.runner{background:#0B1730;border-color:#33477A;color:#F4F7FF}
+h1,h2,h3,h4,h5,.card h3,.page-title,.brand h1,h2.pt,.plat-hero h2,.home h2.pt,.li-main b,.home-row-main b,.stat .num,.plat-stat b{color:#FFFFFF}
+.sub,.hint,.card .hint,.crumb,.brand p,.nav .sec,.src,.side-foot,.menu .mh,.empty,.note-body,.li-main span,.home-row-main span,.home-eyebrow,.home .sub,.home-ring-label,.home-ring-center span,.ring span,.stat .lbl,.summary-line div,.bars .bl,.bars .bv,.field label,.runner-head,.guide-code-head,th,.plat-stat span,.home-stat{color:#B9C6E2}
+.nav a,.lesson-side a,.mobilebar a,.icon-btn,.mini-btn,.seg button,.home-tab{color:#C7D3EE}
+.nav a:hover,.lesson-side a:hover,.mobilebar a:hover{color:#FFFFFF;background:#16244A}
+.nav .ico,.home-ico,.stat .ic,.empty .big{color:#8FCBFF;border-color:#3D5796;background:#122040}
+.nav .cnt,.tag,.tag.gray{background:#16244A;color:#C7D3EE;border-color:#3D5796}
+.tag.green{color:#4ADE9E}.tag.amber{color:#FFC95C}.tag.red{color:#FF8A8A}
+input,select,textarea,.searchwrap input,.toolbar input,.toolbar select,.field input,.field select,.field textarea{background:#0B1730!important;border:1px solid #3D5796!important;color:#F4F7FF!important;color-scheme:dark}
+input::placeholder,textarea::placeholder,.searchwrap input::placeholder{color:#9FB0D0;opacity:1}
+select option{background:#0B1730;color:#F4F7FF}
+input:focus,select:focus,textarea:focus{border-color:#22C3EE!important;outline:2px solid rgba(34,195,238,.45);outline-offset:1px}
+button:disabled,.btn:disabled,.opt:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1;color:#A9B8D9;background:#16244A;border-color:#33477A;cursor:not-allowed}
+.opt.correct:disabled{background:#0F3A2C;color:#D8FFEE;border-color:#4ADE9E}
+.opt.wrong:disabled{background:#3A1620;color:#FFE0E0;border-color:#FF8A8A}
+.btn.ghost,.card .btn.sm,.toolbar .btn.sm,.mini-btn{background:#16244A;color:#F4F7FF;border-color:#3D5796}
+.btn.ghost:hover,.card .btn.sm:hover,.toolbar .btn.sm:hover,.mini-btn:hover{background:#1D3060;color:#FFFFFF}
+.btn.danger{color:#FF9A9A}.btn.success{color:#4ADE9E}
+.badge-n{background:#D92D20;color:#FFFFFF}
+table{color:#F4F7FF}th{color:#C7D3EE}td{border-bottom-color:#2A3D6E}tbody tr:hover{background:#16244A}.skill-exp td{background:#0B1730}
+.tbl-wrap,.summary-line,.seg,.home-tabs{background:#0E1A38;border-color:#33477A}
+.seg button.on{background:linear-gradient(90deg,#2E7CF6,#22C3EE);color:#04122B}
+.bar{background:#24365F}.dots i{background:#3D5796}.dots i.on{background:#22C3EE}
+.heat i{background:#16244A}.heat i.l1{background:#274B8F}.heat i.l2{background:#2E7CF6}.heat i.l3{background:#22C3EE}.heat i.l4{background:#4ADE9E}
+.guide-sec p,.guide-sec li,.notes-box p,.notes-box li,.feedback{color:#E6EDFF}
+.guide-sec h4,.guide-sec h5,.notes-box h5{color:#8FE3FF}
+code.snip,.codeblock,.runner-out,.testcase,.guide-code pre,#runnerCode,#practiceCode{background:#040916!important;color:#EAF4FF!important;border-color:#33477A!important}
+.runner textarea{background:#040916!important;color:#EAF4FF!important}
+.opt .key,.step .n{background:#16244A;color:#A9D6FF;border-color:#3D5796}
+.road-node.locked{opacity:1}.road-node.locked .road-card{border-style:dashed}.road-node.locked .road-dot{color:#B9C6E2}
+.modal,.results,.menu{background:#101C3C;border-color:#3D5796;color:#F4F7FF}
+.results button,.menu button,.menu a{color:#F4F7FF}.results button:hover,.menu button:hover,.menu a:hover{background:#1D3060}
+.toast{background:#16244A;color:#F4F7FF;border-color:#3D5796}
+.err{color:#FF9A9A}
+a{color:#8FE3FF}
+.sidebar{border-right-color:#33477A}.topbar{border-bottom-color:#33477A}.mobilebar{border-top-color:#33477A;background:rgba(8,16,32,.98)}
+.list-item,.topic-row,.home-row{border-bottom-color:#2A3D6E}
+::selection{background:#2E7CF6;color:#FFFFFF}
 </style>
 </head>
 <body>
