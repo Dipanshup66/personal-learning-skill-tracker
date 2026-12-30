@@ -174,6 +174,14 @@ code.snip{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;ba
 .mobilebar a .ico{display:block;font-size:15px;margin-bottom:2px}
 .mobilebar a.active{color:var(--text)}
 }
+
+.notes-box{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--card2)}
+.notes-box h5{margin:14px 0 6px;font-size:12.5px;font-weight:650;color:var(--text)}
+.notes-box h5:first-child{margin-top:0}
+.runner{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.runner-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--card2);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.runner textarea{width:100%;min-height:220px;border:0;outline:0;resize:vertical;padding:12px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.55;background:var(--input);color:var(--text);tab-size:4}
+.runner-out{margin:0;padding:12px;min-height:54px;max-height:320px;overflow:auto;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.55;background:#0d1117;color:#d6deeb;white-space:pre-wrap;word-break:break-word;border-top:1px solid var(--line)}
 .guide-sec{margin-top:16px}.guide-sec h4{margin:0 0 6px;font-size:13px;font-weight:600}
 .guide-sec p{margin:0;color:var(--text)}
 .guide-list{margin:0;padding-left:20px}.guide-list li{margin:4px 0}
@@ -2146,6 +2154,136 @@ function genericGuide(t){
 /* Topic videos: "Skill|Topic" -> file in repo videos/ . Add new topic video here. */
 const TOPIC_VIDEOS={"Java|Inheritance":"https://muse.ai/files/1490856940779702/1065321683268409/fsu9hlen1ifpei79r9w67bmi/java-inheritance-classroom-highlight.mp4"};
 function topicVideoHtml(t){const v=TOPIC_VIDEOS[t.skill+"|"+t.name];if(!v)return"";return `<div class="guide-sec"><h4>Video — classroom me samjho</h4><video controls preload="metadata" playsinline style="width:100%;max-width:880px;border-radius:8px;border:1px solid var(--line);background:#000" src="${v}"></video><p class="hint">Video dekhte waqt code ki highlighted line par dhyaan do — wahi line samjhai ja rahi hai.</p></div>`;}
+
+/* ===== Full Notes + Code Runner (sab content site ke andar) ===== */
+const NOTES_EXTRA={
+"Java|Inheritance":["extends = parent ki public/protected cheezein child ko milti hain; private nahi milta, constructor inherit nahi hota.","super() parent constructor call karta hai; super.method() parent wala version chalata hai.","Har class chup-chaap Object class ko extends karti hai — toString(), equals(), hashCode() wahi se aate hain.","final class extend nahi hoti; final method override nahi hota."],
+"Java|Polymorphism":["Compile-time = overloading (parameters alag). Runtime = overriding (object ka asal type decide karta hai).","Parent reference + child object = upcasting, hamesha safe. Downcasting me instanceof check zaroor karo.","Override me access kam nahi kar sakte, return type covariant ho sakta hai."],
+"Java|Collections framework":["List = order + duplicate allowed (ArrayList fast read, LinkedList fast insert/delete beech me).","Set = duplicate nahi (HashSet fast, TreeSet sorted, LinkedHashSet order yaad rakhta hai).","Map = key-value; HashMap me ek null key chalti hai, Hashtable/ConcurrentHashMap me nahi.","equals() badlo to hashCode() bhi badlo — warna HashMap/Set me object ghum jayega."],
+"Java|Exception handling":["Checked exception (IOException) compile time par handle/throws karna padta hai; unchecked (NullPointer) runtime par aata hai.","try-catch-finally: finally hamesha chalta hai, resource band karne ke liye try-with-resources best hai.","Apna exception banao: class MyException extends Exception. Message saaf rakho, stack trace chhupao mat."],
+"Spring Boot|REST controllers":["@RestController = @Controller + @ResponseBody; return object apne aap JSON ban jata hai.","@GetMapping/@PostMapping/@PutMapping/@DeleteMapping HTTP method se judte hain.","@PathVariable URL se, @RequestParam query se, @RequestBody JSON body se data leta hai.","ResponseEntity se status code + body dono control hote hain (201 Created, 404 Not Found)."],
+"Spring Boot|Dependency injection & beans":["DI matlab object khud na banao, Spring bana kar de — isse testing aur badlaav aasan.","Constructor injection best hai; field par @Autowired purana tareeka hai.","@Component/@Service/@Repository/@Controller — ye sab bean banane ke nishan hain.","Bean by default singleton hota hai: poori application me ek hi object."],
+"Hibernate / JPA|Entities & mapping":["@Entity class = database table; @Id primary key; @GeneratedValue auto id deta hai.","@Column se column ka naam/length/nullable set hota hai.","spring.jpa.hibernate.ddl-auto: dev me update, production me validate/none — galti se data ud sakta hai.","Entity me bina-argument wala constructor zaroor rakho, Hibernate ko chahiye."],
+"Hibernate / JPA|N+1 problem":["Ek query se list aayi, phir har row ke liye alag query — kul N+1 query, application slow.","Fix: JOIN FETCH wali JPQL, ya @EntityGraph, ya batch fetching.","Log me SQL dikhao (show-sql) tabhi N+1 pakda jayega."],
+"Spring Security|JWT authentication":["Login par server token deta hai; har request me Authorization: Bearer <token> jata hai.","Token ke 3 hisse: header.payload.signature. Signature secret key se banta hai, badlaav pakda jata hai.","Token stateless hai — server session nahi rakhta, isliye scale aasan; lekin token chori ho to expiry tak khatra.","Password kabhi plain mat rakho — BCrypt hash rakho."],
+"SQL|Joins":["INNER JOIN = dono table me match wali rows. LEFT JOIN = left ki saari rows, match na ho to NULL.","ON me judne ki shart likhte hain, WHERE me filter — LEFT JOIN me ye fark result badal deta hai.","Self join: ek hi table ko do naam dekar jodna, jaise employee aur uska manager."],
+"SQL|Indexes":["Index kitab ke index jaisa hai — bina poori table padhe row mil jati hai.","Index padhna tez karta hai, likhna (INSERT/UPDATE) thoda slow.","WHERE/JOIN me baar-baar aane wale column par index banao; har column par nahi."],
+"REST APIs|HTTP methods & status codes":["GET padho, POST banao, PUT poora badlo, PATCH thoda badlo, DELETE hatao.","2xx safal (200 OK, 201 Created, 204 No Content), 4xx client ki galti (400, 401, 403, 404), 5xx server ki galti.","GET idempotent hota hai — baar-baar call se haal nahi badalta."],
+"Git & GitHub|Basic workflow (add, commit, push)":["git add = staging me rakho, git commit = save point banao, git push = GitHub par bhejo.","Commit message chhota aur saaf: kya badla, kyun badla.","git status har kadam par dekho — aadhi galtiyan wahi pakdi jati hain."],
+"Docker|Dockerfile":["FROM base image, WORKDIR folder, COPY files, RUN command, CMD start command.","Layer cache: jo hissa kam badalta hai (dependency) pehle rakho, build tez hoga.",".dockerignore me target/node_modules daalo, image halki rahegi."],
+"JavaScript / TypeScript|Closures & scope":["Closure = function apne bahar ke variable ko yaad rakhta hai, bahar wala function khatam hone ke baad bhi.","Counter, private variable, event handler — sab closure se bante hain.","let block scope hai, var function scope — isliye aaj let/const use hota hai."],
+"React|Hooks (useState, useEffect)":["useState value + use badalne wala function deta hai; state badalte hi component dobara render hota hai.","useEffect side kaam ke liye hai (API call); dependency array batata hai kab dobara chalega.","Hook hamesha top level par, condition/loop ke andar kabhi nahi."],
+"Microservices|API gateway":["Gateway ek darwaza hai: client sirf gateway se baat karta hai, andar ki services chhupi rehti hain.","Routing, authentication, rate limit, logging — ye sab gateway par ek jagah hota hai.","Har service ka alag port/address client ko nahi batana padta."],
+};
+function notesHtml(t,g){
+  const extra=NOTES_EXTRA[t.skill+"|"+t.name]||[];
+  const li=a=>`<ul class="guide-list">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<div class="guide-sec"><h4>Notes — poora topic ek jagah</h4>
+  <div class="notes-box">
+    <h5>Saransh</h5><p>${esc(g.what)}</p>
+    <h5>Kyoon zaroori hai</h5><p>${esc(g.why)}</p>
+    ${extra.length?`<h5>Mukhya baatein (gehrai se)</h5>${li(extra)}`:""}
+    <h5>Karne ka sahi order</h5>${li(g.steps)}
+    <h5>Dhyaan do — aam galtiyan</h5>${li(g.mistakes)}
+    <h5>Revision checklist</h5>${li(["Bina dekhe 2 line me samjha sakte ho?","Code khud likh kar chalaya? Neeche runner me badal-badal kar dekho.","Ek galat case try kiya, error samjha?","Interview sawalon ke jawab bol kar diye?"])}
+    <h5>Ek line me yaad rakho</h5><p><b>${esc(t.name)}</b> — ${esc(g.what.split(".")[0])}.</p>
+  </div></div>`;
+}
+function runnerLang(t){
+  if(t.skill==="SQL")return"sql";
+  if(["JavaScript / TypeScript","React","Angular"].includes(t.skill))return"javascript";
+  return"java";
+}
+function runnerStarter(t,g){
+  const lang=runnerLang(t);
+  if(lang==="sql")return `-- Sample tables taiyaar hain: employees, departments\n-- Code badlo aur Run dabao\nSELECT e.name, e.salary, d.dept_name\nFROM employees e\nJOIN departments d ON e.dept_id = d.id\nWHERE e.salary > 50000\nORDER BY e.salary DESC;`;
+  if(lang==="javascript"){
+    if(g.code&&/console\.log/.test(g.code)&&!/import |export |<|@Component/.test(g.code))return g.code;
+    return `// ${t.name} — code badlo aur Run dabao\nfunction counter() {\n  let count = 0;\n  return function () {\n    count++;\n    console.log("Count:", count);\n  };\n}\nconst inc = counter();\ninc();\ninc();\ninc();`;
+  }
+  if(g.code&&/public static void main/.test(g.code)&&!/import org\.|@RestController|@Entity|@Service|@Component/.test(g.code))return g.code;
+  return `// ${t.name} (${t.skill})\n// Upar wali guide ka code yahan try karo — badlo aur Run dabao\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println("${t.name} seekh raha hu");\n        int a = 10, b = 20;\n        System.out.println("a + b = " + (a + b));\n    }\n}`;
+}
+function runnerHtml(t,g){
+  const lang=runnerLang(t);
+  const label=lang==="java"?"Java compiler — online (Piston), thoda samay lag sakta hai":lang==="sql"?"SQL — browser ke andar chalta hai, sample tables taiyaar hain":"JavaScript — browser ke andar chalta hai";
+  return `<div class="guide-sec"><h4>Code chalao — yahi run karo, badal kar dekho</h4>
+  <div class="runner">
+    <div class="runner-head"><span>${esc(label)}</span>
+      <span class="row" style="gap:6px">
+        <button type="button" class="btn sm" id="runBtn" onclick="runTopicCode('${lang}')">▶ Run</button>
+        <button type="button" class="btn ghost sm" onclick="resetTopicCode()">Reset</button>
+        <button type="button" class="btn ghost sm" onclick="copyRunnerCode(this)">Copy</button>
+      </span></div>
+    <textarea id="runnerCode" spellcheck="false">${esc(runnerStarter(t,g))}</textarea>
+    <pre class="runner-out" id="runnerOut">Output yahan dikhega. Code badlo, phir ▶ Run dabao.</pre>
+  </div></div>`;
+}
+let runnerDefault="";
+function resetTopicCode(){const ta=$("runnerCode");if(ta&&runnerDefault)ta.value=runnerDefault;$("runnerOut").textContent="Output yahan dikhega. Code badlo, phir ▶ Run dabao.";}
+function copyRunnerCode(btn){const ta=$("runnerCode");if(!ta)return;const done=()=>{btn.textContent="Copied ✓";setTimeout(()=>btn.textContent="Copy",1600);};
+  if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(done).catch(()=>{fallbackCopy(ta.value);done();});else{fallbackCopy(ta.value);done();}}
+async function runTopicCode(lang){
+  const ta=$("runnerCode"),out=$("runnerOut"),btn=$("runBtn");if(!ta||!out)return;
+  if(!runnerDefault)runnerDefault=ta.value;
+  const code=ta.value;btn.disabled=true;btn.textContent="Chal raha hai…";out.textContent="Chal raha hai, ruko…";
+  try{
+    if(lang==="javascript"){
+      const logs=[];const fake={log:(...a)=>logs.push(a.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ")),
+        error:(...a)=>logs.push("Error: "+a.join(" ")),warn:(...a)=>logs.push(a.join(" "))};
+      const fn=new Function("console",'"use strict";\n'+code);
+      const r=fn(fake);if(r!==undefined)logs.push(String(r));
+      out.textContent=logs.length?logs.join("\n"):"(koi output nahi — console.log use karo)";
+    }else if(lang==="sql"){
+      out.textContent=await runSql(code);
+    }else{
+      out.textContent=await runJava(code);
+    }
+  }catch(e){out.textContent="Error: "+(e&&e.message?e.message:e);}
+  btn.disabled=false;btn.textContent="▶ Run";
+}
+async function runJava(code){
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),60000);
+  try{
+    const res=await fetch("https://emkc.org/api/v2/piston/execute",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({language:"java",version:"*",files:[{name:"Main.java",content:code}]}),signal:ctrl.signal});
+    clearTimeout(timer);
+    if(!res.ok)throw new Error("Compiler service ne jawab nahi diya ("+res.status+"). Code copy karke apne IDE me chalao.");
+    const d=await res.json();const r=d.run||{};
+    let txt=((r.stdout||"")+(r.stderr?("\n"+r.stderr):"")).trim();
+    if(d.compile&&d.compile.stderr)txt=(d.compile.stderr+"\n"+txt).trim();
+    return txt||"(koi output nahi)";
+  }catch(e){clearTimeout(timer);
+    if(e.name==="AbortError")return "Compiler ko bahut samay laga. Dobara Run dabao, ya code copy karke apne IDE (IntelliJ/Eclipse) me chalao.";
+    throw e;}
+}
+let sqlDbPromise=null;
+function loadSqlJs(){
+  if(sqlDbPromise)return sqlDbPromise;
+  sqlDbPromise=new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js";
+    sc.onload=()=>{initSqlJs({locateFile:f=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f}).then(resolve).catch(reject);};
+    sc.onerror=()=>reject(new Error("SQL engine load nahi hua. Internet check karke dobara try karo."));
+    document.head.appendChild(sc);
+  });
+  return sqlDbPromise;
+}
+async function runSql(code){
+  const SQL=await loadSqlJs();const db=new SQL.Database();
+  db.run(`CREATE TABLE departments(id INTEGER PRIMARY KEY, dept_name TEXT);
+  INSERT INTO departments VALUES(1,'Engineering'),(2,'HR'),(3,'Sales');
+  CREATE TABLE employees(id INTEGER PRIMARY KEY, name TEXT, salary INTEGER, dept_id INTEGER);
+  INSERT INTO employees VALUES(1,'Dipanshu',85000,1),(2,'Rahul',60000,1),(3,'Priya',45000,2),(4,'Amit',70000,3),(5,'Sneha',95000,1);`);
+  const results=db.exec(code);
+  if(!results.length)return "Query chal gayi. (koi row nahi mili / sirf update tha)";
+  return results.map(r=>{
+    const head=r.columns.join(" | ");
+    const rows=r.values.map(v=>v.map(x=>x===null?"NULL":x).join(" | "));
+    return head+"\n"+"-".repeat(head.length)+"\n"+rows.join("\n")+"\n("+rows.length+" rows)";
+  }).join("\n\n");
+}
+
 function guideFor(t){return GUIDES[t.skill+"|"+t.name]||genericGuide(t);}
 function guideHtml(t){
   const g=guideFor(t);
@@ -2165,6 +2303,8 @@ function guideHtml(t){
     <div class="guide-sec"><h4>3. Setup / Dependency</h4>${codeBlock("Setup",g.setup)}</div>
     <div class="guide-sec"><h4>4. Step-by-step kaise karein</h4>${ol(g.steps)}</div>
     <div class="guide-sec"><h4>5. Code example</h4>${codeBlock(t.name+" — example",g.code)}</div>
+    ${notesHtml(t,g)}
+    ${runnerHtml(t,g)}
     <div class="guide-sec"><h4>6. Common galti</h4>${li(g.mistakes)}</div>
     <div class="guide-sec"><h4>7. Interview me kya poochhenge</h4>${li(g.interview)}</div>
     ${relatedCoursesHtml(t.skill,"8. Course se seekho — "+t.skill)}
