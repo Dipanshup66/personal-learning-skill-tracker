@@ -171,6 +171,12 @@ code.snip{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;ba
 .mobilebar a .ico{display:block;font-size:15px;margin-bottom:2px}
 .mobilebar a.active{color:var(--text)}
 }
+.guide-sec{margin-top:16px}.guide-sec h4{margin:0 0 6px;font-size:13px;font-weight:600}
+.guide-sec p{margin:0;color:var(--text)}
+.guide-list{margin:0;padding-left:20px}.guide-list li{margin:4px 0}
+.guide-code{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.guide-code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--card2);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.guide-code pre{margin:0;padding:12px;overflow-x:auto;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.55;background:var(--input);color:var(--text);white-space:pre}
 </style>
 </head>
 <body>
@@ -521,6 +527,1606 @@ function deleteTopic(id){const t=S.topics.find(x=>x.id===id);if(!t)return;
   confirmBox("Topic delete karein?",`"${t.name}" delete ho jayega.`,()=>{
     S.topics=S.topics.filter(x=>x.id!==id&&x.parent!==id);act(`Topic delete kiya: ${t.name}`);save();toast("Topic delete ho gaya","warn");go();});}
 
+/* ===== Deep Topic Guides / Kaise karein ===== */
+function copyCode(btn){const pre=btn.parentElement.querySelector("pre");const txt=pre?pre.textContent:"";
+  const done=()=>{btn.textContent="Copied ✓";setTimeout(()=>btn.textContent="Copy",1600);toast("Code copy ho gaya");};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done();});}
+  else{fallbackCopy(txt);done();}}
+function fallbackCopy(txt){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();}
+function codeBlock(title,code){if(!code)return"";return `<div class="guide-code"><div class="guide-code-head"><span>${esc(title||"Code")}</span><button type="button" class="btn ghost sm" onclick="copyCode(this)">Copy</button></div><pre>${esc(code)}</pre></div>`;}
+const G=(what,why,setup,steps,code,mistakes,interview)=>({what,why,setup,steps,code,mistakes,interview});
+const GUIDES={
+"Java|OOPs concepts":G("OOP matlab code ko real-life cheezon (objects) ki tarah sochna. Class ek naksha (blueprint) hai, object us nakse se bani asal cheez. Iske 4 khambhe hain: Inheritance, Polymorphism, Abstraction, Encapsulation.",
+"Har badi Java application OOP par banti hai. Code dobara use hota hai, badalna aasan hota hai, aur company project me har class isi soch se bani hoti hai.",
+"// Koi dependency nahi. Sirf JDK chahiye.\n// Check karo:  java -version   (17 ya 21 best hai)",
+["Pehle socho: is cheez ki properties (fields) kya hain? Jaise Student ka name, marks.",
+"Phir socho: ye cheez kya kar sakti hai (methods)? Jaise study(), printMarks().",
+"Class banao, fields private rakho, constructor se value do.",
+"main() me new Student(...) se object banao aur method call karo.",
+"Ek aur object banao — dekho dono ki value alag rehti hai. Yahi object ka matlab hai."],
+`class Student {
+    private String name;
+    private int marks;
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+    void printResult() {
+        System.out.println(name + " ke marks: " + marks);
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Student s1 = new Student("Dipanshu", 85);
+        Student s2 = new Student("Rahul", 70);
+        s1.printResult();   // Dipanshu ke marks: 85
+        s2.printResult();   // Rahul ke marks: 70
+    }
+}`,
+["Sab kuch ek hi class me likh dena — class ka ek hi kaam hona chahiye.",
+"Fields public rakhna — bahar se koi bhi value bigaad sakta hai.",
+"Class aur object ko ek samajhna — class naksha hai, object asal cheez."],
+["OOP ke 4 pillars batao, ek-ek example ke saath.",
+"Class aur object me fark kya hai?",
+"Real project me OOP kahan use kiya? (Entity, Service, Controller sab OOP hai)"]),
+
+"Java|Inheritance":G("Inheritance matlab bachcha class (child) apne parent class ki properties aur methods le leti hai. Java me iske liye extends shabd use hota hai. Jaise Dog ek Animal hai — khana, sona Animal se mila, bhonkna Dog ka apna.",
+"Ek hi code baar-baar likhne se bachta hai. Parent me ek jagah badlao, saare child me apne aap badal jata hai.",
+"// Koi dependency nahi, sirf JDK.",
+["Parent class banao jisme common cheezein hon (name, eat()).",
+"Child class me extends Parent likho.",
+"Child me sirf apni khaas cheez add karo (bark()).",
+"super() se parent ka constructor call karo agar parent me constructor hai.",
+"Child ka object banao — parent ke method bhi chalenge."],
+`class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    void eat() { System.out.println(name + " kha raha hai"); }
+}
+class Dog extends Animal {
+    Dog(String name) { super(name); }   // parent constructor
+    void bark() { System.out.println(name + " bhonk raha hai"); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Dog d = new Dog("Sheru");
+        d.eat();    // parent se mila
+        d.bark();   // Dog ka apna
+    }
+}`,
+["Sirf code reuse ke liye inheritance karna — pehle poochho: kya child sach me parent 'hai' (is-a)?",
+"super() bhool jana jab parent me bina-argument wala constructor nahi hai.",
+"Java me ek class do class ko extends nahi kar sakti (multiple inheritance nahi hai)."],
+["extends aur implements me fark?",
+"super keyword kahan-kahan use hota hai?",
+"Multiple inheritance Java me kyun nahi hai? Diamond problem samjhao."]),
+
+"Java|Polymorphism":G("Polymorphism matlab 'ek naam, kai roop'. Ek hi method naam alag-alag class me alag kaam karta hai. Do type: Overloading (ek class me same naam, alag parameters) aur Overriding (child parent ke method ko apne hisaab se badal de).",
+"Isi se code flexible banta hai. Parent type ke variable me child object rakho, method child wala chalega — Spring aur har framework isi par chalta hai.",
+"// Koi dependency nahi, sirf JDK.",
+["Parent class me ek method banao, jaise sound().",
+"Child class me wahi method @Override ke saath dobara likho.",
+"Parent type ka variable banao, usme child object daalo.",
+"Method call karo — child wala version chalega. Yahi runtime polymorphism hai.",
+"Overloading ke liye: ek class me add(int,int) aur add(int,int,int) banao."],
+`class Animal {
+    void sound() { System.out.println("Kuch awaaz"); }
+}
+class Dog extends Animal {
+    @Override void sound() { System.out.println("Bhow bhow"); }
+}
+class Cat extends Animal {
+    @Override void sound() { System.out.println("Meow"); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Animal a1 = new Dog();
+        Animal a2 = new Cat();
+        a1.sound();  // Bhow bhow
+        a2.sound();  // Meow
+    }
+}
+// Overloading example:
+// int add(int a, int b) { return a + b; }
+// int add(int a, int b, int c) { return a + b + c; }`,
+["@Override na likhna — galti pakdi nahi jati, naya method ban jata hai.",
+"Overloading me sirf return type badalna — ye allowed nahi hai.",
+"static method override hota hai samajhna — static hide hota hai, override nahi."],
+["Overloading vs Overriding, table bana kar batao.",
+"Runtime polymorphism kaise kaam karta hai? JVM kaise decide karta hai?",
+"Method overriding ke rules kya hain? (access modifier, return type)"]),
+
+"Java|Abstraction":G("Abstraction matlab andar ki mushkil chhupa kar sirf zaroori cheez dikhana. Jaise car chalane wale ko sirf steering/brake dikhta hai, engine ke andar kya hai nahi. Java me abstract class aur interface se hota hai.",
+"User ko sirf 'kya karna hai' pata chalta hai, 'kaise hota hai' chhupa rehta hai. Isse code badalna aasan aur surakshit hota hai.",
+"// Koi dependency nahi, sirf JDK.",
+["Interface banao — usme sirf method ke naam (kya karna hai).",
+"Class me implements likh kar saare method ki asal body likho.",
+"Jahan common code bhi chahiye, wahan abstract class use karo.",
+"Variable ka type interface rakho, object implementation ka — kal implementation badalna aasan."],
+`interface Payment {
+    void pay(double amount);   // sirf kya, kaise nahi
+}
+class UpiPayment implements Payment {
+    public void pay(double amount) {
+        System.out.println("UPI se Rs " + amount + " bheje");
+    }
+}
+class CardPayment implements Payment {
+    public void pay(double amount) {
+        System.out.println("Card se Rs " + amount + " kate");
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Payment p = new UpiPayment();
+        p.pay(500);   // kal CardPayment laga do, baaki code same
+    }
+}`,
+["Interface ke method public hote hain — implements karte waqt public likhna bhoolna.",
+"Abstract class ka object banane ki koshish — nahi banta.",
+"Har jagah interface banana — jahan ek hi implementation hai wahan zaroorat nahi."],
+["Abstract class vs Interface — kab kaunsa?",
+"Java 8 ke baad interface me default method kyun aaya?",
+"Abstraction aur Encapsulation me fark?"]),
+
+"Java|Encapsulation":G("Encapsulation matlab data ko band karke rakhna — fields private, aur bahar se sirf getter/setter se milna. Jaise bank account ka balance seedha koi nahi badal sakta, deposit/withdraw se hota hai.",
+"Galat value jaane se rukti hai. Setter me check laga sakte ho — jaise marks 0 se 100 ke beech hi hon.",
+"// Koi dependency nahi, sirf JDK.",
+["Saare fields private banao.",
+"Getter banao (value padhne ke liye).",
+"Setter banao (value rakhne ke liye) — andar validation check lagao.",
+"Bahar se object.setMarks(150) try karo — setter rok dega."],
+`class Student {
+    private int marks;   // band data
+
+    public int getMarks() { return marks; }
+
+    public void setMarks(int marks) {
+        if (marks < 0 || marks > 100) {
+            System.out.println("Galat marks! 0-100 ke beech do.");
+            return;
+        }
+        this.marks = marks;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.setMarks(85);
+        s.setMarks(150);              // ruk jayega
+        System.out.println(s.getMarks());  // 85
+    }
+}`,
+["Fields public rakhna aur phir getter/setter bhi banana — koi fayda nahi.",
+"Setter me bina check ke value rakh dena.",
+"private field ko bahar se seedha access karne ki koshish — compile error aayega."],
+["Encapsulation kyun zaroori hai? Ek real example do.",
+"Getter/setter ke bina encapsulation ho sakta hai?",
+"POJO / JavaBean kya hota hai?"]),
+
+"Java|Collections framework":G("Collections matlab data ke group ko rakhne ke ready-made dabbe. List (order me, duplicate chalega), Set (duplicate nahi), Map (key-value jodi). ArrayList, HashSet, HashMap sabse zyada use hote hain.",
+"Asal project me data hamesha list/map me aata hai — API response, database rows, sab. Array ka size fix hota hai, collection ka badhta-ghatta hai.",
+"// Koi dependency nahi. import java.util.*; karna hai.",
+["List chahiye to ArrayList banao, add() se item daalo, get(i) se nikalo.",
+"Duplicate hatana hai to HashSet use karo.",
+"Naam se value dhundhni hai to HashMap — put(key, value), get(key).",
+"For-each loop se ghumao: for (String s : list) { ... }",
+"Collections.sort(list) se sort karo."],
+`import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> names = new ArrayList<>();
+        names.add("Dipanshu");
+        names.add("Rahul");
+        names.add("Dipanshu");       // duplicate chalega
+        System.out.println(names);   // [Dipanshu, Rahul, Dipanshu]
+
+        Set<String> unique = new HashSet<>(names);
+        System.out.println(unique);  // duplicate gaya
+
+        Map<String, Integer> marks = new HashMap<>();
+        marks.put("Dipanshu", 85);
+        marks.put("Rahul", 70);
+        System.out.println(marks.get("Dipanshu"));  // 85
+
+        for (Map.Entry<String, Integer> e : marks.entrySet()) {
+            System.out.println(e.getKey() + " = " + e.getValue());
+        }
+    }
+}`,
+["List list = new ArrayList() — generic type <String> na likhna, galat type ghus jata hai.",
+"HashMap me key ka equals/hashCode sahi na hona — value milti hi nahi.",
+"Loop ke andar list se remove karna — ConcurrentModificationException aata hai. Iterator use karo."],
+["ArrayList vs LinkedList — kab kaunsa?",
+"HashMap andar kaise kaam karta hai? hashCode aur equals ka role?",
+"List, Set, Map me fark batao."]),
+
+"Java|Exception handling":G("Exception matlab program chalte waqt aayi gadbad — file nahi mili, zero se divide, null par method call. try-catch se program ko girne se bachate hain aur saaf message dete hain.",
+"Bina handling ke ek chhoti galti poori application band kar deti hai. Company project me har API me sahi error response isi se banta hai.",
+"// Koi dependency nahi, sirf JDK.",
+["Jo code fail ho sakta hai use try { } me rakho.",
+"catch me usi type ki exception pakdo aur user ko saaf message do.",
+"finally me wo kaam rakho jo har haal me karna hai (file band karna).",
+"Apni khud ki exception banao: class MyException extends Exception.",
+"Jahan sambhal nahi sakte, throws likh kar upar bhej do."],
+`public class Main {
+    static int divide(int a, int b) {
+        if (b == 0) throw new ArithmeticException("Zero se divide nahi hota");
+        return a / b;
+    }
+    public static void main(String[] args) {
+        try {
+            System.out.println(divide(10, 0));
+        } catch (ArithmeticException e) {
+            System.out.println("Galti: " + e.getMessage());
+        } finally {
+            System.out.println("Ye hamesha chalega");
+        }
+        System.out.println("Program aage badha, gira nahi");
+    }
+}`,
+["catch (Exception e) {} — khaali catch, galti chhup jati hai, debug mushkil.",
+"Sirf e.printStackTrace() karke chhod dena production me.",
+"Checked aur unchecked exception me confuse hona — RuntimeException unchecked hai."],
+["Checked vs Unchecked exception?",
+"try-catch-finally ka order aur finally kab nahi chalta?",
+"throw vs throws me fark?"]),
+
+"Java|Multithreading & concurrency":G("Thread matlab program ke andar ek saath chalne wala kaam. Jaise ek dukaan me do counter — dono par ek saath graahak. Java me Thread class ya Runnable se banta hai. Aajkal ExecutorService use hota hai.",
+"Ek saath kai kaam karne se application tez hoti hai — jaise 100 logo ko email ek saath bhejna, ek-ek karke nahi.",
+"// Koi dependency nahi. import java.util.concurrent.*;",
+["Runnable banao — run() me wo kaam likho jo alag se chalana hai.",
+"ExecutorService se thread pool banao (fixed 3 thread).",
+"submit() se kaam do, shutdown() se band karo.",
+"Shared data hai to synchronized ya AtomicInteger use karo, warna race condition hogi."],
+`import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService pool = Executors.newFixedThreadPool(3);
+        for (int i = 1; i <= 5; i++) {
+            final int taskId = i;
+            pool.submit(() -> {
+                System.out.println("Task " + taskId + " chal raha hai: "
+                    + Thread.currentThread().getName());
+            });
+        }
+        pool.shutdown();
+    }
+}`,
+["run() seedha call karna — naya thread nahi banta, wahi thread chalta hai. start()/submit() use karo.",
+"Shared variable ko bina synchronized badalna — count galat aata hai.",
+"Thread pool band na karna — program khatam hi nahi hota."],
+["Thread banane ke tareeke kaun se hain?",
+"synchronized kyun chahiye? Race condition kya hai?",
+"ExecutorService / thread pool ka fayda?"]),
+
+"Java|Java 8 — Streams & Lambda":G("Lambda matlab chhota sa function bina naam ke: (a,b) -> a+b. Stream matlab list par pipeline ki tarah kaam — filter, map, collect ek line me. Loop likhne ki jagah 'kya chahiye' batao.",
+"Code chhota aur saaf hota hai. Company code me list filter/transform karne me roz use hota hai.",
+"// Koi dependency nahi. Java 8+ chahiye, import java.util.stream.*;",
+["List banao, .stream() lagao.",
+".filter(x -> condition) se chhanto.",
+".map(x -> badla hua) se roop badlo.",
+".collect(Collectors.toList()) se wapas list banao.",
+".forEach(System.out::println) se print karo."],
+`import java.util.*;
+import java.util.stream.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> marks = Arrays.asList(45, 85, 70, 92, 30);
+
+        List<Integer> passed = marks.stream()
+            .filter(m -> m >= 50)          // sirf pass wale
+            .map(m -> m + 5)               // sabko 5 grace marks
+            .sorted()
+            .collect(Collectors.toList());
+
+        System.out.println(passed);  // [75, 90, 97]
+
+        long count = marks.stream().filter(m -> m >= 50).count();
+        System.out.println("Pass hue: " + count);
+    }
+}`,
+["Stream ko do baar use karna — ek baar chalne ke baad stream band ho jata hai.",
+"Har jagah stream lagana — simple loop jahan saaf hai wahan loop hi rakho.",
+"filter me galat condition aur phir samajh na aana data kahan gaya — beech me peek() se dekho."],
+["Lambda kya hai? Functional interface se kya sambandh hai?",
+"map vs flatMap?",
+"Stream ke intermediate aur terminal operation batao."]),
+
+"Spring Boot|Project setup & starters":G("Spring Boot matlab Spring ka ready-made setup — server, configuration sab pehle se taiyaar. Starter matlab ek dependency jo us kaam ki saari library le aati hai, jaise spring-boot-starter-web web ke liye.",
+"Pehle Spring me ghanto XML configuration lagti thi. Boot me ek dependency daalo, application chal padti hai. Har company ka Java project aaj Boot par hai.",
+`<!-- pom.xml me parent + web starter -->
+<parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>3.3.0</version>
+</parent>
+<dependencies>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+  </dependency>
+</dependencies>`,
+["start.spring.io kholo, Maven + Java 17/21 chuno.",
+"Dependency me 'Spring Web' add karo, Generate dabao, zip kholo.",
+"IDE (IntelliJ/Eclipse) me project import karo.",
+"@SpringBootApplication wali main class run karo.",
+"Browser me localhost:8080 kholo — server chal raha hai matlab setup sahi."],
+`// src/main/java/com/example/demo/DemoApplication.java
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+    }
+}
+// application.properties me:
+// server.port=8080
+// spring.application.name=demo`,
+["Java version aur Spring Boot version ka mel na hona — Boot 3 ko Java 17+ chahiye.",
+"Main class galat package me rakhna — component scan nahi hota, bean nahi milta.",
+"Port 8080 pehle se use me hona — server.port badal do."],
+["Spring aur Spring Boot me fark?",
+"Starter dependency kya hoti hai?",
+"@SpringBootApplication ke andar kaun si 3 annotation hain?"]),
+
+"Spring Boot|Dependency injection & beans":G("Bean matlab wo object jo Spring khud banata aur sambhalta hai. Dependency Injection matlab class apni zaroorat ka object khud nahi banati, Spring bahar se de deta hai. Jaise hotel me khana room me aa jata hai, khud banana nahi padta.",
+"Code dheela (loosely coupled) rehta hai — implementation badalna, test me nakli object dena, sab aasan. Spring ki neev yahi hai.",
+`<!-- Sirf web starter kaafi hai -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-web</artifactId>
+</dependency>`,
+["Service class par @Service lagao — ye bean ban gayi.",
+"Controller me constructor banao, parameter me Service maango.",
+"Spring khud Service ka object bana kar constructor me de dega.",
+"new Service() kabhi mat likho — Spring ko banane do."],
+`@Service
+public class GreetingService {
+    public String greet(String name) {
+        return "Namaste " + name;
+    }
+}
+
+@RestController
+public class GreetingController {
+    private final GreetingService service;
+
+    // Constructor injection — sabse sahi tareeka
+    public GreetingController(GreetingService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/greet")
+    public String greet(@RequestParam String name) {
+        return service.greet(name);
+    }
+}`,
+["@Autowired field par lagana — constructor injection behtar hai, test aasan hota hai.",
+"@Service/@Component bhool jana — 'No qualifying bean' error aata hai.",
+"Do bean ek hi type ke hona — @Qualifier se batao kaunsa chahiye."],
+["DI kya hai, iske fayde?",
+"@Component, @Service, @Repository, @Controller me fark?",
+"Bean ka default scope kya hai? Singleton matlab?"]),
+
+"Spring Boot|REST controllers":G("REST controller matlab wo class jo HTTP request leti hai aur jawab (JSON) deti hai. @RestController + @GetMapping/@PostMapping se API banti hai. Frontend/mobile app isi API se baat karta hai.",
+"Har modern application ka backend API se chalta hai. Tumhare project ki saari APIs isi pattern par hain.",
+`<!-- pom.xml -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-web</artifactId>
+</dependency>`,
+["@RestController class banao, @RequestMapping('/api/students') se base path do.",
+"GET ke liye @GetMapping, naya banane ke liye @PostMapping.",
+"URL se id lene ke liye @PathVariable, body lene ke liye @RequestBody.",
+"ResponseEntity se status code ke saath jawab do (200, 201, 404).",
+"Postman se test karo: GET localhost:8080/api/students/1"],
+`@RestController
+@RequestMapping("/api/students")
+public class StudentController {
+
+    private final StudentService service;
+    public StudentController(StudentService service) { this.service = service; }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Student> getById(@PathVariable Long id) {
+        return service.findById(id)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Student> create(@RequestBody Student student) {
+        Student saved = service.save(student);
+        return ResponseEntity.status(201).body(saved);
+    }
+}`,
+["@Controller lagana @RestController ki jagah — JSON ki jagah view dhundhega.",
+"Har jawab 200 dena — naya bana to 201, na mile to 404 sahi hai.",
+"Entity seedha return karna — DTO use karo, password jaisi cheez leak hoti hai."],
+["@Controller vs @RestController?",
+"@PathVariable vs @RequestParam vs @RequestBody?",
+"PUT aur PATCH me fark?"]),
+
+"Spring Boot|Spring Data JPA integration":G("Spring Data JPA matlab database ka kaam bina SQL likhe. Repository interface banao, Spring khud query bana deta hai. Method ka naam hi query hai — findByName matlab naam se dhundho.",
+"CRUD ka 90% kaam muft me mil jata hai. Company project me har table ke liye yahi pattern hai.",
+`<!-- pom.xml : JPA + MySQL driver -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+<dependency>
+  <groupId>com.mysql</groupId>
+  <artifactId>mysql-connector-j</artifactId>
+  <scope>runtime</scope>
+</dependency>
+
+# application.properties
+spring.datasource.url=jdbc:mysql://localhost:3306/mydb
+spring.datasource.username=root
+spring.datasource.password=yourpassword
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true`,
+["Entity class banao @Entity + @Id ke saath.",
+"Repository interface banao jo JpaRepository<Student, Long> extend kare.",
+"Service me repository inject karo.",
+"save(), findById(), findAll(), deleteById() ready milte hain.",
+"Apni query chahiye to method naam rakho: findByName(String name)."],
+`public interface StudentRepository extends JpaRepository<Student, Long> {
+    List<Student> findByName(String name);
+    List<Student> findByMarksGreaterThan(int marks);
+}
+
+@Service
+public class StudentService {
+    private final StudentRepository repo;
+    public StudentService(StudentRepository repo) { this.repo = repo; }
+
+    public Student save(Student s) { return repo.save(s); }
+    public Optional<Student> findById(Long id) { return repo.findById(id); }
+    public List<Student> all() { return repo.findAll(); }
+}`,
+["ddl-auto=create production me lagana — har restart par table ud jayega.",
+"Password code/properties me asal wala daal kar GitHub push karna.",
+"findAll() badi table par bina pagination ke — memory bhar jayegi."],
+["JpaRepository se kya-kya ready milta hai?",
+"Derived query method kaise kaam karta hai?",
+"ddl-auto ke option batao — update, validate, create me fark?"]),
+
+"Spring Boot|Validation":G("Validation matlab aane wale data ki jaanch — naam khaali to nahi, email sahi hai ya nahi, umar negative to nahi. Annotation lagao (@NotBlank, @Email), Spring khud check karega.",
+"Galat data database tak jaane se rukta hai. Har API me ye hona chahiye, warna kachra data bharta hai.",
+`<!-- pom.xml -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-validation</artifactId>
+</dependency>`,
+["DTO class me field par annotation lagao: @NotBlank, @Email, @Min, @Size.",
+"Controller me @RequestBody se pehle @Valid lagao.",
+"Galat data aayega to Spring 400 error dega.",
+"Global exception handler me saaf message banao ki kaunsa field galat hai."],
+`public class StudentRequest {
+    @NotBlank(message = "Naam zaroori hai")
+    private String name;
+
+    @Email(message = "Email sahi likho")
+    private String email;
+
+    @Min(value = 0, message = "Marks negative nahi ho sakte")
+    @Max(value = 100, message = "Marks 100 se zyada nahi")
+    private int marks;
+    // getter/setter
+}
+
+@PostMapping
+public ResponseEntity<String> create(@Valid @RequestBody StudentRequest req) {
+    // yahan tak aaya matlab data sahi hai
+    return ResponseEntity.status(201).body("Ban gaya");
+}`,
+["@Valid lagana bhool jana — annotation lage hain par check nahi hota.",
+"Validation sirf frontend par karna — API seedha bhi call ho sakti hai.",
+"Entity par validation lagana DTO ki jagah — alag DTO saaf rehta hai."],
+["@NotNull, @NotBlank, @NotEmpty me fark?",
+"Validation fail par kaunsa status code aur exception?",
+"Custom validation annotation kaise banate hain?"]),
+
+"Spring Boot|Global exception handling":G("Global exception handler matlab ek jagah jahan saari API ki galtiyan pakdi jati hain aur ek jaise saaf JSON me jawab milta hai. @RestControllerAdvice se banta hai.",
+"Bina iske har API alag-alag error deti hai, frontend confuse hota hai. Ek format = professional API.",
+`<!-- web starter hi kaafi hai -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-web</artifactId>
+</dependency>`,
+["Ek class banao, @RestControllerAdvice lagao.",
+"Har exception type ke liye @ExceptionHandler method likho.",
+"Error ka ek format rakho: timestamp, status, message, path.",
+"Validation error ke liye MethodArgumentNotValidException pakdo.",
+"Aakhir me Exception.class ka handler rakho taaki kuch bhi leak na ho."],
+`@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNotFound(
+            ResourceNotFoundException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", 404);
+        body.put("message", ex.getMessage());
+        body.put("timestamp", LocalDateTime.now().toString());
+        return ResponseEntity.status(404).body(body);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidation(
+            MethodArgumentNotValidException ex) {
+        String msg = ex.getBindingResult().getFieldErrors().stream()
+            .map(e -> e.getField() + ": " + e.getDefaultMessage())
+            .collect(Collectors.joining(", "));
+        return ResponseEntity.badRequest()
+            .body(Map.of("status", 400, "message", msg));
+    }
+}`,
+["Stack trace user ko bhej dena — andar ki jaankari leak hoti hai.",
+"Har controller me alag try-catch likhna — global handler isiliye hai.",
+"Sab error par 200 status dena galat message ke saath."],
+["@ControllerAdvice vs @RestControllerAdvice?",
+"Error response ka achha format kya hota hai?",
+"Custom exception kab banani chahiye?"]),
+
+"Spring Boot|Profiles & configuration":G("Profile matlab environment ke hisaab se alag setting — dev me alag database, production me alag. application-dev.properties, application-prod.properties alag file, chalate waqt batao kaunsa profile.",
+"Ek hi code har jagah chalta hai, sirf setting badalti hai. Password jaisi cheez environment variable se aati hai, code me nahi likhte.",
+`# application.properties (common)
+spring.application.name=myapp
+spring.profiles.active=dev
+
+# application-dev.properties
+spring.datasource.url=jdbc:mysql://localhost:3306/devdb
+logging.level.root=DEBUG
+
+# application-prod.properties
+spring.datasource.url=jdbc:mysql://prod-server:3306/proddb
+logging.level.root=INFO`,
+["Common setting application.properties me rakho.",
+"Dev ki setting application-dev.properties me, prod ki alag file me.",
+"@Value se property code me padho, ya @ConfigurationProperties class banao.",
+"Chalate waqt: --spring.profiles.active=prod",
+"Password ke liye environment variable: spring.datasource.password=\${DB_PASSWORD}"],
+`@Component
+public class AppConfig {
+    @Value("\${spring.application.name}")
+    private String appName;
+
+    @Value("\${app.max-retries:3}")   // default 3
+    private int maxRetries;
+}
+
+// Profile ke hisaab se alag bean:
+@Service
+@Profile("dev")
+public class DevMailService implements MailService { /* console par print */ }`,
+["Asal password properties file me daal kar GitHub push karna — sabse badi galti.",
+"Dev profile production me chala dena.",
+"Har jagah @Value bikhra hona — @ConfigurationProperties saaf rehta hai."],
+["Profile activate kaise karte hain? Teen tareeke batao.",
+"@Value vs @ConfigurationProperties?",
+"Secret/password kahan rakhna chahiye?"]),
+
+"Spring Security|Authentication basics":G("Authentication matlab 'tum kaun ho' ki jaanch — username/password sahi hai ya nahi. Authorization matlab 'tumhe kya karne ki ijazat hai'. Pehle pehchan, phir ijazat.",
+"Bina security ke koi bhi API khol kar data le sakta hai. Har company application me login/security sabse pehle lagta hai.",
+`<!-- pom.xml -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security</artifactId>
+</dependency>`,
+["Dependency daalte hi saari API band (401) ho jayegi — yahi default security hai.",
+"SecurityFilterChain bean banao, batao kaunsi API khuli, kaunsi band.",
+"UserDetailsService se database se user lao.",
+"Password hamesha BCrypt se hash karke rakho, asal password kabhi nahi.",
+"Login API me AuthenticationManager se jaanch karo."],
+`@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated()
+            )
+            .sessionManagement(s -> s
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}`,
+["Password plain text me database me rakhna — kabhi nahi.",
+"CSRF band karna bina samjhe — API (stateless JWT) me theek hai, website session me nahi.",
+"Sab API permitAll kar dena testing ke liye aur bhool jana."],
+["Authentication vs Authorization?",
+"SecurityFilterChain kya karta hai?",
+"Stateless session matlab kya?"]),
+
+"Spring Security|JWT authentication":G("JWT matlab ek signed token (parchi) jo login par milti hai. Har request me ye parchi bhejo, server signature check karke pehchan leta hai — server ko session yaad nahi rakhna padta.",
+"Mobile app aur alag frontend ke liye yahi standard hai. Token me user ki pehchan aur expiry hoti hai, nakli token signature se pakda jata hai.",
+`<!-- pom.xml : security + jjwt -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+<dependency>
+  <groupId>io.jsonwebtoken</groupId>
+  <artifactId>jjwt-api</artifactId>
+  <version>0.12.6</version>
+</dependency>
+<dependency>
+  <groupId>io.jsonwebtoken</groupId>
+  <artifactId>jjwt-impl</artifactId>
+  <version>0.12.6</version>
+  <scope>runtime</scope>
+</dependency>
+<dependency>
+  <groupId>io.jsonwebtoken</groupId>
+  <artifactId>jjwt-jackson</artifactId>
+  <version>0.12.6</version>
+  <scope>runtime</scope>
+</dependency>`,
+["Login par username/password check karo, sahi ho to JWT token banao.",
+"Token me subject (username), expiry (jaise 1 ghanta) aur signature rakho.",
+"Frontend token ko Authorization: Bearer <token> header me bhejega.",
+"Ek filter banao jo har request me token check kare aur user set kare.",
+"Token galat/expire ho to 401 jawab do."],
+`@Component
+public class JwtUtil {
+    private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+
+    public String generateToken(String username) {
+        return Jwts.builder()
+            .subject(username)
+            .issuedAt(new Date())
+            .expiration(new Date(System.currentTimeMillis() + 3600_000))
+            .signWith(key)
+            .compact();
+    }
+
+    public String extractUsername(String token) {
+        return Jwts.parser().verifyWith((SecretKey) key).build()
+            .parseSignedClaims(token).getPayload().getSubject();
+    }
+}
+// Asal project me key environment variable se lo, code me mat likho.`,
+["Token me password jaisi secret cheez daalna — token koi bhi padh sakta hai.",
+"Expiry bahut lambi rakhna — token chori ho to lambe samay tak chalega.",
+"Secret key code me likh kar GitHub push karna."],
+["JWT ke 3 hisse kaun se hain? Header, Payload, Signature samjhao.",
+"JWT vs Session — kab kaunsa?",
+"Token expire ho jaye to kya hota hai? Refresh token kya hai?"]),
+
+"Spring Security|Password encoding (BCrypt)":G("BCrypt password ko ek-tarfa hash me badal deta hai — hash se asal password wapas nahi milta. Login par diye password ko hash se milakar check karte hain. Har baar salt alag, isliye same password ka hash bhi alag dikhta hai.",
+"Database leak ho jaye tab bhi password surakshit rehte hain. Plain password rakhna sabse badi security galti hai.",
+`<!-- security starter me BCrypt milta hai -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security</artifactId>
+</dependency>`,
+["PasswordEncoder bean banao: new BCryptPasswordEncoder().",
+"Register par encoder.encode(password) karke database me rakho.",
+"Login par encoder.matches(diyaPassword, databaseHash) se check karo.",
+"Asal password kahin log/print mat karo."],
+`@Service
+public class UserService {
+    private final PasswordEncoder encoder;
+    public UserService(PasswordEncoder encoder) { this.encoder = encoder; }
+
+    public User register(String username, String rawPassword) {
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(encoder.encode(rawPassword));  // hash save hoga
+        return userRepository.save(user);
+    }
+
+    public boolean login(String username, String rawPassword) {
+        User user = userRepository.findByUsername(username).orElseThrow();
+        return encoder.matches(rawPassword, user.getPassword());
+    }
+}`,
+["MD5/SHA-1 se password hash karna — ye tez hain, todna aasan hai. BCrypt dheema hai, yahi uski taakat hai.",
+"encode() karke matches ki jagah equals se compare karna — hamesha false aayega kyunki salt alag hai.",
+"Password ko log me print karna."],
+["Hashing aur encryption me fark?",
+"Salt kya hota hai, kyun zaroori hai?",
+"BCrypt dheema kyun rakha gaya hai?"]),
+
+"Hibernate / JPA|Entities & mapping":G("Entity matlab Java class jo database ki table se judi hai. @Entity lagao, har field ek column ban jata hai. Hibernate Java object ko table ki row me aur row ko object me badalta hai — SQL khud likhna nahi padta.",
+"Database ka kaam object se hota hai, SQL ki jhanjhat kam. Spring Boot + JPA har company project ka standard hai.",
+`<!-- pom.xml : Spring Boot me Hibernate isi se aata hai -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>
+<dependency>
+  <groupId>com.mysql</groupId>
+  <artifactId>mysql-connector-j</artifactId>
+  <scope>runtime</scope>
+</dependency>
+
+# application.properties
+spring.datasource.url=jdbc:mysql://localhost:3306/mydb
+spring.datasource.username=root
+spring.datasource.password=\${DB_PASSWORD}
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true`,
+["Class par @Entity aur @Table(name='students') lagao.",
+"Primary key par @Id + @GeneratedValue(strategy = IDENTITY) lagao.",
+"Column ka naam alag chahiye to @Column(name='full_name') lagao.",
+"Khali constructor (no-arg) zaroor rakho — Hibernate use karta hai.",
+"Repository se save() karo, table me row ban jayegi. show-sql se SQL dekho."],
+`@Entity
+@Table(name = "students")
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "full_name", nullable = false)
+    private String name;
+
+    private int marks;
+
+    public Student() { }   // Hibernate ke liye zaroori
+    public Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+    // getter / setter
+}`,
+["No-arg constructor na rakhna — Hibernate object bana nahi pata.",
+"ddl-auto=create production me — data ud jayega. Production me validate/none.",
+"Entity me password jaisi cheez API me seedha bhej dena — DTO banao."],
+["JPA aur Hibernate me fark? JPA specification hai, Hibernate implementation.",
+"@Entity, @Table, @Id, @Column ka kaam batao.",
+"GenerationType ke option: IDENTITY, SEQUENCE, AUTO?"]),
+
+"Hibernate / JPA|Relationships (OneToMany, ManyToMany)":G("Table aapas me jude hote hain. Ek Student ke kai Course, ek Course me kai Student — ye ManyToMany hai. Ek Order ki kai items — OneToMany. Annotation se Hibernate ko ye rishta batate hain.",
+"Asal data hamesha juda hota hai — customer-order, policy-claim. Rishta sahi banana hi database design hai.",
+`<!-- data-jpa starter hi kaafi hai -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>`,
+["Pehle socho rishta kya hai: ek-ke-kai (OneToMany) ya kai-ke-kai (ManyToMany)?",
+"OneToMany me 'many' wali side par @ManyToOne + @JoinColumn rakho — foreign key wahi rehti hai.",
+"ManyToMany me @JoinTable se beech wali table banao.",
+"cascade aur orphanRemoval soch kar lagao — parent delete ho to bachche bhi jayein ya nahi?",
+"Bidirectional rishta hai to JSON me infinite loop rokne ke liye @JsonManagedReference/@JsonBackReference ya DTO use karo."],
+`@Entity
+public class Order {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
+}
+
+@Entity
+public class OrderItem {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String productName;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order order;
+}`,
+["mappedBy bhool jana — Hibernate alag join table bana deta hai.",
+"Dono taraf se JSON serialize karna — infinite recursion, StackOverflow.",
+"CascadeType.ALL bina soche lagana — galti se data delete ho sakta hai."],
+["OneToMany me foreign key kis table me rehti hai?",
+"mappedBy ka matlab kya hai?",
+"Cascade type kaun se hain, kab use karte hain?"]),
+
+"Hibernate / JPA|JPQL & native queries":G("JPQL matlab SQL jaisi query lekin table ki jagah Entity class par. 'SELECT s FROM Student s WHERE s.marks > 50' — Student class hai, table nahi. Native query matlab asal SQL.",
+"Repository ke ready method se kaam na bane to JPQL likhte hain. Database badle tab bhi JPQL chalti hai, native SQL atak sakti hai.",
+`<!-- data-jpa starter -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>`,
+["Repository me @Query lagao, JPQL likho — class aur field ke naam use karo.",
+"Parameter ke liye :name aur @Param('name') use karo, string jod kar query kabhi mat banao (SQL injection).",
+"Update/delete query par @Modifying + @Transactional lagao.",
+"Database ki khaas cheez chahiye tabhi nativeQuery = true karo."],
+`public interface StudentRepository extends JpaRepository<Student, Long> {
+
+    @Query("SELECT s FROM Student s WHERE s.marks > :minMarks ORDER BY s.marks DESC")
+    List<Student> findToppers(@Param("minMarks") int minMarks);
+
+    @Query(value = "SELECT * FROM students WHERE full_name LIKE %:name%",
+           nativeQuery = true)
+    List<Student> searchByNameNative(@Param("name") String name);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE Student s SET s.marks = s.marks + 5 WHERE s.marks < 40")
+    int giveGraceMarks();
+}`,
+["Query me string jodna: '... WHERE name = ' + name — SQL injection ka darwaza.",
+"JPQL me table/column ka naam likhna — entity/field ka naam likho.",
+"@Modifying bhool jana update query par."],
+["JPQL vs Native SQL — kab kaunsa?",
+"SQL injection kya hai, @Param se kaise rukta hai?",
+"@Modifying kab chahiye?"]),
+
+"Hibernate / JPA|Transactions":G("Transaction matlab kaam ka ek bandal — ya to sab ho, ya kuch bhi na ho. Jaise bank transfer: ek account se kate aur dusre me jaye, beech me fail ho to paisa wapas. @Transactional ye guarantee deta hai.",
+"Paise/data wale kaam me aadha kaam hona sabse khatarnak hai. Claim payout, payment — sab transaction me hota hai.",
+`<!-- data-jpa starter me transaction support aata hai -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-jpa</artifactId>
+</dependency>`,
+["Service method par @Transactional lagao (controller/repository par nahi).",
+"Method ke andar saare database kaam karo.",
+"RuntimeException aaya to Spring khud rollback kar dega — sab wapas.",
+"Sirf padhna hai to @Transactional(readOnly = true) lagao, tez chalega.",
+"Checked exception par rollback chahiye to rollbackFor = Exception.class likho."],
+`@Service
+public class TransferService {
+    private final AccountRepository repo;
+    public TransferService(AccountRepository repo) { this.repo = repo; }
+
+    @Transactional
+    public void transfer(Long fromId, Long toId, double amount) {
+        Account from = repo.findById(fromId).orElseThrow();
+        Account to = repo.findById(toId).orElseThrow();
+        if (from.getBalance() < amount)
+            throw new RuntimeException("Balance kam hai");  // rollback hoga
+        from.setBalance(from.getBalance() - amount);
+        to.setBalance(to.getBalance() + amount);
+        repo.save(from);
+        repo.save(to);
+        // dono save hue tabhi commit, warna sab wapas
+    }
+}`,
+["Usi class ke andar se @Transactional method ko seedha call karna — proxy bypass, transaction lagta hi nahi (self-invocation).",
+"Exception pakad kar chhupa lena — rollback nahi hoga, aadha data save ho jayega.",
+"Bahut lamba transaction — table lock rehta hai, dusre ruk jate hain."],
+["ACID kya hai? Ek-ek samjhao.",
+"@Transactional kahan lagana chahiye aur kyun?",
+"Rollback kab hota hai, kab nahi?"]),
+
+"Hibernate / JPA|N+1 problem":G("N+1 matlab ek query se list aayi (1), phir har item ke liye alag query chali (N). 100 student = 101 query. Application dheemi ho jati hai aur pata bhi nahi chalta.",
+"Ye Hibernate ki sabse mashhoor performance galti hai. Interview me pakka poochhte hain, production me pakka kaat-ti hai.",
+`# Pehle dekho query kitni chal rahi hain:
+spring.jpa.show-sql=true
+# Ya Hibernate statistics on karo`,
+["show-sql=true karke dekho — ek hi query baar-baar chal rahi hai to N+1 hai.",
+"JPQL me JOIN FETCH lagao — rishta ek hi query me aa jayega.",
+"Ya @EntityGraph(attributePaths = 'items') repository method par lagao.",
+"Batch size set karo: @BatchSize(size = 50) — query ghategi."],
+`// GALAT: pehle orders, phir har order ke items ke liye alag query
+List<Order> orders = orderRepo.findAll();
+orders.forEach(o -> System.out.println(o.getItems().size()));
+
+// SAHI: JOIN FETCH se ek hi query
+public interface OrderRepository extends JpaRepository<Order, Long> {
+    @Query("SELECT o FROM Order o JOIN FETCH o.items")
+    List<Order> findAllWithItems();
+
+    @EntityGraph(attributePaths = {"items"})
+    List<Order> findAll();
+}`,
+["FetchType.EAGER har jagah lagana — N+1 ki jagah aur bhari data aayega.",
+"Loop me lazy collection chhuna bina transaction ke — LazyInitializationException.",
+"show-sql band rakhna aur performance ki shikayat karna — pehle query gino."],
+["N+1 problem kya hai, kaise pehchante ho?",
+"JOIN FETCH vs EntityGraph?",
+"Lazy vs Eager fetching — default kya hai OneToMany me?"]),
+
+"SQL|Joins":G("Join matlab do table ko jod kar ek saath data nikalna. INNER JOIN sirf mile hue, LEFT JOIN left table ke sab (mile ya na mile). Jaise student table + marks table jod kar report.",
+"Data alag-alag table me rakha hota hai, report jod kar banti hai. Har interview aur har project me join aata hai.",
+`-- Koi dependency nahi. MySQL/PostgreSQL me chalao.
+-- Practice ke liye: sqlbolt.com ya apna local MySQL`,
+["Pehle dekho dono table me common column kaun sa hai (student_id).",
+"INNER JOIN: dono me mile wahi row aayegi.",
+"LEFT JOIN: left ke sab student, marks na ho to NULL.",
+"WHERE se filter, ORDER BY se sort lagao.",
+"GROUP BY ke saath COUNT/SUM se summary banao."],
+`-- Student aur unke marks (sirf jinke marks hain)
+SELECT s.name, m.subject, m.marks
+FROM students s
+INNER JOIN marks m ON m.student_id = s.id
+WHERE m.marks >= 50
+ORDER BY m.marks DESC;
+
+-- Saare student, marks hon ya na hon
+SELECT s.name, m.marks
+FROM students s
+LEFT JOIN marks m ON m.student_id = s.id;
+
+-- Har student ke kul marks
+SELECT s.name, SUM(m.marks) AS total
+FROM students s
+LEFT JOIN marks m ON m.student_id = s.id
+GROUP BY s.id, s.name
+ORDER BY total DESC;`,
+["ON condition bhool jana — har row har row se jud jayegi (cross join), lakhon row.",
+"LEFT JOIN ke baad WHERE me right table ki condition — LEFT JOIN INNER ban jata hai.",
+"SELECT * join me — column dohra aata hai, naam likh kar select karo."],
+["INNER, LEFT, RIGHT, FULL JOIN me fark?",
+"JOIN aur subquery — kab kaunsa?",
+"GROUP BY ke saath HAVING kyun, WHERE se fark?"]),
+
+"SQL|Indexes":G("Index matlab kitab ke peeche wala suchi-patra (index page) — poori kitab palatne ki jagah seedha page mil jata hai. Database me index se khoj tez hoti hai, khaas kar badi table me.",
+"Bina index ke database har row check karta hai (full table scan). Lakhon row me query secondon lagti hai. Sahi index = tez application.",
+`-- Index banana (MySQL / PostgreSQL)
+CREATE INDEX idx_students_name ON students(name);
+CREATE INDEX idx_marks_student ON marks(student_id);
+
+-- Query ka plan dekho, index use ho raha hai ya nahi:
+EXPLAIN SELECT * FROM students WHERE name = 'Dipanshu';`,
+["Dekho query me WHERE/JOIN me kaunsa column baar-baar aata hai.",
+"Us column par index banao.",
+"EXPLAIN chala kar dekho — 'Using index' ya index scan dikhna chahiye.",
+"Primary key aur foreign key par aam taur par index pehle se hota hai.",
+"Bahut zyada index mat banao — INSERT/UPDATE dheema ho jata hai."],
+`-- Bina index: poori table scan
+SELECT * FROM students WHERE email = 'a@b.com';
+
+-- Email par unique index (tez khoj + duplicate bhi rukega)
+CREATE UNIQUE INDEX idx_students_email ON students(email);
+
+-- Do column ka mila index (dono saath search hote hon to)
+CREATE INDEX idx_orders_customer_date ON orders(customer_id, order_date);`,
+["Har column par index banana — likhna dheema, jagah zyada.",
+"Chhoti table par index ka fayda nahi, phir bhi banana.",
+"Column par function lagana WHERE LOWER(name)=... — index use nahi hota."],
+["Index andar kaise kaam karta hai? B-Tree samjhao.",
+"Clustered vs Non-clustered index?",
+"Index ke nuksaan kya hain?"]),
+
+"SQL|Transactions & ACID":G("Transaction matlab kai SQL kaam ek bandal me — COMMIT se pakka, ROLLBACK se sab wapas. ACID iski guarantee hai: Atomicity (sab ya kuch nahi), Consistency (data sahi rahe), Isolation (ek saath chale to takrayein nahi), Durability (commit ke baad pakka).",
+"Paise transfer jaisa kaam bina transaction ke khatarnak hai — beech me bijli gayi to paisa gaya.",
+`-- MySQL me haath se try karo
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+COMMIT;   -- ya galti ho to ROLLBACK;`,
+["START TRANSACTION se shuru karo.",
+"Saare UPDATE/INSERT karo.",
+"Sab sahi to COMMIT, kuch galat to ROLLBACK.",
+"Spring me yahi kaam @Transactional karta hai.",
+"Isolation level samjho: READ_COMMITTED aam taur par kaafi hai."],
+`START TRANSACTION;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+-- yahan check karo balance negative to nahi gaya
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+COMMIT;
+
+-- Galti pakdi to:
+-- ROLLBACK;  (dono update wapas ho jayenge)`,
+["Transaction khula chhod dena — row lock rehta hai, dusre atke rehte hain.",
+"Har chhoti query par bada transaction — performance girti hai.",
+"Auto-commit samjhe bina kaam karna."],
+["ACID ek-ek karke samjhao.",
+"Isolation level kaun se hain? Dirty read kya hai?",
+"Deadlock kya hota hai, kaise bachte hain?"]),
+
+"REST APIs|HTTP methods & status codes":G("HTTP method batata hai kaam kya hai: GET padho, POST naya banao, PUT poora badlo, PATCH thoda badlo, DELETE hatao. Status code batata hai hua kya: 200 OK, 201 bana, 400 galat data, 401 login nahi, 403 ijazat nahi, 404 mila nahi, 500 server galti.",
+"Sahi method + sahi status = professional API. Frontend isi se samajhta hai kya hua.",
+`# Koi dependency nahi. Postman se try karo.
+GET    /api/students        -> list
+GET    /api/students/1      -> ek student
+POST   /api/students        -> naya banao (201)
+PUT    /api/students/1      -> poora badlo
+PATCH  /api/students/1      -> thoda badlo
+DELETE /api/students/1      -> hatao (204)`,
+["URL me noun rakho (students), verb nahi (getStudents galat hai).",
+"GET se data badlo mat — GET sirf padhne ke liye, kitni baar bhi chalao same result.",
+"Naya bane to 201 + bane hue resource ka data do.",
+"Na mile to 404, galat data par 400, login na ho to 401.",
+"Server galti par 500, lekin andar ki detail user ko mat do."],
+`@RestController
+@RequestMapping("/api/students")
+public class StudentController {
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Student> get(@PathVariable Long id) {
+        return service.findById(id)
+            .map(ResponseEntity::ok)                       // 200
+            .orElse(ResponseEntity.notFound().build());    // 404
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();         // 204
+    }
+}`,
+["Sab jawab 200 dena, error bhi 200 me — frontend confuse hota hai.",
+"GET request me body bhejna — bharosa nahi, aksar ignore hota hai.",
+"URL me verb: /api/getStudent, /api/deleteStudent — REST nahi hai."],
+["PUT vs PATCH?",
+"401 vs 403 me fark?",
+"Idempotent matlab kya? Kaun se method idempotent hain?"]),
+
+"REST APIs|Error response design":G("Error response matlab galti par bhi saaf, ek jaisa JSON — status, message, kaunsa field galat. Frontend usi message ko user ko dikhata hai.",
+"Har API alag error format degi to frontend har jagah alag code likhega. Ek format = sab khush.",
+`// Ek format tay karo, har jagah wahi:
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Naam zaroori hai",
+  "path": "/api/students",
+  "timestamp": "2026-12-30T10:15:00"
+}`,
+["Error ka ek format tay karo: status, message, path, timestamp.",
+"Global exception handler se har galti ko usi format me badlo.",
+"User ko samajh aane wala message do, stack trace kabhi nahi.",
+"Validation me field-wise message do: email: sahi likho."],
+`@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> notFound(
+            ResourceNotFoundException ex, HttpServletRequest req) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", 404);
+        body.put("message", ex.getMessage());
+        body.put("path", req.getRequestURI());
+        body.put("timestamp", LocalDateTime.now().toString());
+        return ResponseEntity.status(404).body(body);
+    }
+}`,
+["Error me stack trace / SQL query bhej dena — security leak.",
+"Sirf 'Something went wrong' har jagah — user ko pata hi nahi kya sudhare.",
+"200 status ke saath error message."],
+["Achhe error response me kya-kya hona chahiye?",
+"RFC 7807 Problem Details kya hai?",
+"Validation error kaise dikhate ho?"]),
+
+"REST APIs|Authentication for APIs":G("API authentication matlab har request me pehchan bhejna — aam taur par Authorization: Bearer <JWT token> header. Server token check karke faisla karta hai jawab dena hai ya 401.",
+"Bina iske koi bhi tumhari API khol kar data le/de sakta hai. Login ke baad token hi pehchan hai.",
+`# Request me header:
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+
+# Spring Security + JWT dependency chahiye
+# (Spring Security wale topic me poora setup hai)`,
+["Login API par username/password do, badle me JWT token lo.",
+"Har agli request me Authorization Bearer header me token bhejo.",
+"Server filter token ki signature aur expiry check karta hai.",
+"Token na ho/galat ho to 401, ijazat na ho (role) to 403.",
+"HTTPS par hi bhejo, warna token raste me chori ho sakta hai."],
+`// Frontend / Postman se:
+fetch("/api/students", {
+  headers: { "Authorization": "Bearer " + token }
+});
+
+// Server side filter token check karke
+// SecurityContext me user set karta hai,
+// phir controller ko pata chalta hai kaun maang raha hai.`,
+["Token URL me bhejna (?token=...) — log me reh jata hai, header me bhejo.",
+"Token kabhi expire na hona.",
+"Har API khuli rakhna aur sirf frontend me button chhupana — API seedha call ho sakti hai."],
+["Bearer token matlab kya?",
+"401 aur 403 kab-kab?",
+"API key vs JWT — kab kaunsa?"]),
+
+"Git & GitHub|Basic workflow (add, commit, push)":G("Git matlab code ka time-machine — har badlao save hota hai, purana version wapas mil sakta hai. add = chunna kya save karna hai, commit = save karna message ke saath, push = GitHub par bhejna.",
+"Galti ho jaye to purana code wapas. Team me sab ek saath kaam kar sakte hain bina ek dusre ka code bigade.",
+`# Ek baar setup:
+git config --global user.name "Dipanshu Patidar"
+git config --global user.email "dipanshu.patidar.dev@gmail.com"
+
+# Naya project:
+git init
+git remote add origin https://github.com/Dipanshup66/repo-name.git`,
+["git status — dekho kya badla hai.",
+"git add . — saare badlao chuno (ya git add file-naam).",
+"git commit -m 'saaf message' — save karo.",
+"git push origin main — GitHub par bhejo.",
+"git log --oneline — purane commit dekho."],
+`git status
+git add .
+git commit -m "Student API add ki: GET aur POST"
+git push origin main
+
+# Dusre ka kaam lena ho to:
+git pull origin main`,
+["Commit message 'update', 'fix', 'asdf' likhna — baad me samajh nahi aata kya kiya tha.",
+"Password/secret file commit kar dena — GitHub par hamesha ke liye reh jata hai. .gitignore banao.",
+"Bahut bada ek commit — chhote-chhote commit, ek kaam ek commit."],
+["git add aur commit me fark? Staging area kya hai?",
+"push aur pull kya karte hain?",
+".gitignore kyun chahiye?"]),
+
+"Git & GitHub|Branching strategies":G("Branch matlab code ki alag gali — naya feature wahan banao, main code surakshit rahe. Kaam ho jaye to merge karke main me mila do. Galat ho jaye to branch hata do, main ko kuch nahi hota.",
+"Team me har aadmi apni branch par kaam karta hai. Main branch hamesha chalne layak rehti hai.",
+`# Branch banana aur us par jana:
+git checkout -b feature/student-api
+
+# Branch dekhna:
+git branch`,
+["Main se nayi branch banao: git checkout -b feature/naam.",
+"Us branch par kaam, commit, push karo.",
+"GitHub par Pull Request banao.",
+"Review ke baad merge karo, branch delete kar do.",
+"Main par seedha commit karne ki aadat chhodo."],
+`git checkout main
+git pull origin main
+git checkout -b feature/student-api
+# ... code likho ...
+git add .
+git commit -m "Student API banayi"
+git push origin feature/student-api
+# Ab GitHub par PR banao`,
+["Ek hi branch par hafto kaam — merge ke samay bada conflict.",
+"Branch ka naam 'test', 'new', 'dipanshu' — feature/kaam-naam rakho.",
+"Main purani rakhna — branch banane se pehle pull karo."],
+["Branch kya hai, merge kya hai?",
+"Merge conflict kab hota hai, kaise suljhate ho?",
+"Git Flow / trunk-based me fark?"]),
+
+"Git & GitHub|Pull requests & code review":G("Pull Request (PR) matlab 'mera kaam main me milao' ki arzi — dusre log code dekhte hain, galti batate hain, phir merge hota hai. Code review se galti production jaane se pehle pakdi jati hai.",
+"Company me bina PR ke code main me nahi jata. Achha PR likhna bhi ek skill hai — kya kiya, kyun kiya, kaise test kiya.",
+`# Branch push karne ke baad GitHub par:
+# Compare & pull request button dabao
+# Title + description likho, reviewer chuno`,
+["Chhota PR rakho — 200-400 line se zyada review mushkil hota hai.",
+"Description me likho: kya badla, kyun, kaise test kiya, screenshot agar UI hai.",
+"Khud pehle apna PR padho — faltu file, debug print hatao.",
+"Review comment par behes nahi, samjho aur sudharo ya wajah batao.",
+"Merge ke baad branch delete karo."],
+`PR Title: Student API: GET by id aur POST create
+
+Description:
+- Kya: StudentController me 2 endpoint add kiye
+- Kyun: Frontend ko student data chahiye tha
+- Test: Postman se GET/POST check kiya, 201/404 sahi aaya
+- Note: Validation agle PR me aayega`,
+["5000 line ka PR — koi dhyaan se review nahi karega.",
+"Description khaali chhodna.",
+"Review comment ko personal lena."],
+["PR ka fayda kya hai?",
+"Achha PR description kaisa hota hai?",
+"Merge, squash merge, rebase me fark?"]),
+
+"Docker|Images & containers":G("Image matlab taiyaar dabba jisme application + uski saari zaroorat band hai. Container matlab us dabbe ka chalta hua roop. 'Mere laptop par chalta tha' wali samasya khatam — dabba har jagah same chalega.",
+"Ek baar image banao, kahin bhi chalao — laptop, server, cloud. Deployment aasan aur ek jaisa.",
+`# Docker Desktop install karo, phir:
+docker --version
+docker run hello-world
+
+# Taiyaar image chalana (MySQL):
+docker run --name mydb -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8`,
+["docker pull image-naam — image lao.",
+"docker run -p 8080:8080 image-naam — container chalao, port jodo.",
+"docker ps — chalte container dekho.",
+"docker logs container-naam — andar kya ho raha hai dekho.",
+"docker stop / docker rm — band karo, hatao."],
+`docker pull nginx
+docker run --name myweb -p 8080:80 -d nginx
+# Browser me localhost:8080 kholo
+docker ps
+docker logs myweb
+docker stop myweb
+docker rm myweb`,
+["Image aur container ko ek samajhna — image recipe hai, container bani hui dish.",
+"Port mapping ulta likhna: -p host:container hota hai.",
+"Data container ke andar rakhna — container hata to data gaya. Volume use karo."],
+["Image vs Container?",
+"Docker aur Virtual Machine me fark?",
+"Port mapping -p 8080:80 matlab kya?"]),
+
+"Docker|Dockerfile":G("Dockerfile matlab recipe file — isme likhte hain image kaise banegi: kaunsa base, code kahan copy, kaunsi command chalegi. docker build se image banti hai.",
+"Apni Spring Boot application ko dabbe me band karke kahin bhi chalane ke liye Dockerfile chahiye.",
+`# Project ke root me Dockerfile naam ki file banao
+# Pehle jar banao: mvn clean package -DskipTests`,
+["Base image chuno: FROM eclipse-temurin:21-jre.",
+"WORKDIR /app rakho.",
+"COPY target/*.jar app.jar — jar andar daalo.",
+"EXPOSE 8080 — port batao.",
+"ENTRYPOINT se application chalao.",
+"docker build -t myapp . aur docker run -p 8080:8080 myapp."],
+`FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+# Terminal me:
+# mvn clean package -DskipTests
+# docker build -t student-api .
+# docker run -p 8080:8080 student-api`,
+["Poora JDK image lena jab sirf JRE chahiye — image bhari hoti hai.",
+".dockerignore na banana — target, .git sab andar chala jata hai, build dheema.",
+"Root user se chalana — production me alag user banao."],
+["Dockerfile ke main instruction batao: FROM, COPY, RUN, CMD, ENTRYPOINT.",
+"CMD vs ENTRYPOINT?",
+"Multi-stage build kyun karte hain?"]),
+
+"Docker|Docker Compose":G("Docker Compose matlab kai container ek saath chalana ek file se — jaise application + MySQL + Redis. docker-compose.yml me sab likho, ek command me sab up.",
+"Asal application akele nahi chalti — database bhi chahiye. Compose se poora setup ek command me khada ho jata hai.",
+`# docker-compose.yml project root me banao
+# Chalana: docker compose up -d
+# Band karna: docker compose down`,
+["services me har container likho: app, db.",
+"app ko db par depends_on karo.",
+"Environment variable se database ka pata do — container naam hi hostname hai (db).",
+"Volume lagao taaki database ka data bacha rahe.",
+"docker compose up -d se chalao, logs dekho."],
+`services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/mydb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: secret
+    depends_on:
+      - db
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: mydb
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+volumes:
+  dbdata:`,
+["Datasource URL me localhost likhna — container ke andar localhost khud hai, db naam use karo.",
+"Volume na lagana — down karte hi data gaya.",
+"Password compose file me daal kar GitHub push karna — .env file use karo, gitignore me rakho."],
+["Compose kyun chahiye, docker run se kaam kyun nahi?",
+"depends_on kya guarantee deta hai, kya nahi?",
+"Volume kyun zaroori hai?"]),
+
+"Microservices|API gateway":G("API Gateway matlab saari microservices ka ek darwaza. Frontend sirf gateway se baat karta hai, gateway request ko sahi service tak bhejta hai. Login check, rate limit — sab ek jagah.",
+"Bina gateway ke frontend ko har service ka pata yaad rakhna padega. Gateway se suraksha aur routing ek jagah sambhalti hai.",
+`<!-- Spring Cloud Gateway dependency -->
+<dependency>
+  <groupId>org.springframework.cloud</groupId>
+  <artifactId>spring-cloud-starter-gateway</artifactId>
+</dependency>`,
+["Gateway ek alag Spring Boot application banao.",
+"application.yml me route likho: /api/students/** -> student-service.",
+"Har service ko uske naam se bulao, IP se nahi (discovery se milega).",
+"JWT check gateway par karo, andar ki service par bharosa rakho.",
+"Rate limiting aur logging yahin lagao."],
+`# application.yml (gateway)
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: student-service
+          uri: lb://STUDENT-SERVICE
+          predicates:
+            - Path=/api/students/**
+        - id: order-service
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/api/orders/**`,
+["Har service me alag-alag security lagana — gateway par ek jagah karo.",
+"Gateway me business logic daalna — gateway sirf darwaza hai.",
+"Ek hi gateway bina backup — gir gaya to sab band."],
+["API Gateway kya-kya kaam karta hai?",
+"Gateway aur Load Balancer me fark?",
+"Routing predicate matlab kya?"]),
+
+"Microservices|Service discovery (Eureka)":G("Service Discovery matlab phone-book — har service apna naam-pata register karti hai, dusri service naam se dhundh leti hai. IP/port badle to bhi kaam chalta hai. Netflix Eureka iska mashhoor tool hai.",
+"Microservices me service kai jagah chalti hain, pata badalta rehta hai. Hardcode IP karoge to har baar code badalna padega.",
+`<!-- Eureka Server -->
+<dependency>
+  <groupId>org.springframework.cloud</groupId>
+  <artifactId>spring-cloud-starter-netflix-eureka-server</artifactId>
+</dependency>
+<!-- Har service me client -->
+<dependency>
+  <groupId>org.springframework.cloud</groupId>
+  <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+</dependency>`,
+["Ek alag application me @EnableEurekaServer lagao, port 8761 rakho.",
+"Har service me eureka client dependency + spring.application.name do.",
+"Service chalte hi Eureka me register ho jayegi.",
+"Dusri service ko naam se bulao: http://STUDENT-SERVICE/api/students.",
+"Browser me localhost:8761 khol kar registered service dekho."],
+`// Eureka Server application
+@SpringBootApplication
+@EnableEurekaServer
+public class EurekaServerApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(EurekaServerApplication.class, args);
+    }
+}
+
+# Har service ke application.yml me:
+# spring:
+#   application:
+#     name: student-service
+# eureka:
+#   client:
+#     service-url:
+#       defaultZone: http://localhost:8761/eureka/`,
+["spring.application.name na dena — service naam se milegi hi nahi.",
+"Eureka server khud ko register karne ki koshish — register-with-eureka: false rakho server par.",
+"Ek hi Eureka par bharosa production me — cluster banao."],
+["Service discovery kyun chahiye?",
+"Eureka me heartbeat kya hota hai?",
+"Client-side vs server-side discovery?"]),
+
+"Microservices|Circuit breaker & resilience":G("Circuit Breaker matlab bijli wala fuse — dusri service baar-baar fail ho rahi ho to kuch der ke liye call band kar do, turant fallback jawab do. Isse ek giri service poori application ko nahi girati.",
+"Microservices me ek service dheemi/giri ho to uska bojh sab par padta hai. Circuit breaker usi zanjeer ko todta hai.",
+`<!-- Resilience4j -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-aop</artifactId>
+</dependency>
+<dependency>
+  <groupId>io.github.resilience4j</groupId>
+  <artifactId>resilience4j-spring-boot3</artifactId>
+  <version>2.2.0</version>
+</dependency>`,
+["Jo call dusri service ko jati hai, us method par @CircuitBreaker lagao.",
+"fallbackMethod banao — fail ho to ye chalega, user ko kuch jawab milega.",
+"Config me failure rate aur wait time tay karo.",
+"Retry aur timeout bhi saath lagao — latki hui call sabse buri."],
+`@Service
+public class OrderService {
+
+    @CircuitBreaker(name = "studentService", fallbackMethod = "fallbackStudent")
+    public String getStudent(Long id) {
+        return restTemplate.getForObject(
+            "http://STUDENT-SERVICE/api/students/" + id, String.class);
+    }
+
+    public String fallbackStudent(Long id, Throwable t) {
+        return "Student service abhi band hai, thodi der me try karo";
+    }
+}
+
+# application.yml
+# resilience4j.circuitbreaker.instances.studentService:
+#   failure-rate-threshold: 50
+#   wait-duration-in-open-state: 30s`,
+["Fallback na banana — user ko error hi milega, breaker ka fayda aadha.",
+"Timeout na lagana — call latki rahegi, thread khatam ho jayenge.",
+"Har chhoti call par breaker lagana bina soche."],
+["Circuit breaker ki 3 state: Closed, Open, Half-Open samjhao.",
+"Retry aur circuit breaker me fark, saath kaise kaam karte hain?",
+"Fallback kya hota hai?"]),
+
+"React|Components & props":G("Component matlab UI ka chhota hissa — button, card, header. Props matlab parent se child ko diya gaya data, jaise function ke argument. Ek component baar-baar alag data ke saath use hota hai.",
+"Poora page ek badi file me likhne ki jagah chhote hisso me baanto — badalna aur dobara use karna aasan.",
+`# Naya React project (Vite)
+npm create vite@latest my-app -- --template react
+cd my-app
+npm install
+npm run dev`,
+["Component ek function hai jo JSX (HTML jaisa) return karta hai.",
+"Naam bade akshar se shuru karo: StudentCard.",
+"Props se data bhejo: <StudentCard name='Dipanshu' marks={85} />.",
+"Child me props.name se padho. Props badalna child ka kaam nahi — read-only hai.",
+"List ke liye map() use karo, har item ko key do."],
+`function StudentCard({ name, marks }) {
+  return (
+    <div className="card">
+      <h3>{name}</h3>
+      <p>Marks: {marks}</p>
+      <p>{marks >= 50 ? "Pass" : "Fail"}</p>
+    </div>
+  );
+}
+
+export default function App() {
+  const students = [
+    { id: 1, name: "Dipanshu", marks: 85 },
+    { id: 2, name: "Rahul", marks: 70 },
+  ];
+  return (
+    <div>
+      {students.map(s => (
+        <StudentCard key={s.id} name={s.name} marks={s.marks} />
+      ))}
+    </div>
+  );
+}`,
+["class ki jagah className likhna bhoolna JSX me.",
+"List me key na dena ya index ko key banana.",
+"Props ko child me badalne ki koshish — data upar se aata hai, neeche badla nahi jata."],
+["Component aur props kya hain?",
+"Props vs State me fark?",
+"key kyun zaroori hai list me?"]),
+
+"React|Hooks (useState, useEffect)":G("Hook matlab function component me state aur side-effect use karne ka tareeka. useState data yaad rakhta hai, badle to screen dobara banti hai. useEffect page khulne par API call jaisa kaam karta hai.",
+"Bina state ke button dabane par screen nahi badlegi. Hooks hi React ko jeevant banate hain.",
+`# Vite project me React pehle se hai:
+npm create vite@latest my-app -- --template react
+cd my-app && npm install && npm run dev`,
+["const [count, setCount] = useState(0) — count value, setCount badalne wala.",
+"Badalna ho to setCount(count + 1), count = count + 1 kabhi nahi.",
+"useEffect(() => { API call }, []) — khaali [] matlab sirf pehli baar.",
+"Dependency array me wo value do jiske badalne par effect dobara chale."],
+`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/api/students")
+      .then(res => res.json())
+      .then(data => { setStudents(data); setLoading(false); });
+  }, []);
+
+  if (loading) return <p>Load ho raha hai...</p>;
+  return (
+    <ul>
+      {students.map(s => <li key={s.id}>{s.name} - {s.marks}</li>)}
+    </ul>
+  );
+}`,
+["State ko seedha badalna: students.push(...) — screen update nahi hogi. Nayi copy banao.",
+"useEffect me dependency array bhoolna — har render par API call, infinite loop.",
+"Hook ko if ke andar ya loop me bulana — hamesha upar, bina shart."],
+["useState kaise kaam karta hai?",
+"useEffect ki dependency array ka matlab?",
+"Hooks ke niyam (rules of hooks) kya hain?"]),
+
+"Angular|Components & templates":G("Angular component matlab ek hissa jisme teen cheezein hain: TypeScript class (logic), HTML template (dikhta kya hai), CSS (style). Selector se use dusri jagah lagate hain, jaise <app-student>.",
+"Angular bade enterprise frontend ke liye hai — structure tay hai, team me sab ek jaise likhte hain. Tumhare resume ki taakat yahi hai.",
+`# Angular CLI se naya project
+npm install -g @angular/cli
+ng new my-app
+cd my-app
+ng serve
+# Naya component:
+ng generate component student`,
+["ng generate component naam se component banao — 4 file banegi.",
+"Class me data rakho: name = 'Dipanshu'.",
+"Template me {{ name }} se dikhao (interpolation).",
+"Button click ke liye (click)='method()' lagao.",
+"Parent se data lene ke liye @Input() use karo."],
+`// student.component.ts
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-student',
+  standalone: true,
+  template: \`
+    <div class="card">
+      <h3>{{ name }}</h3>
+      <p>Marks: {{ marks }}</p>
+      <button (click)="showResult()">Result dekho</button>
+      <p *ngIf="marks >= 50">Pass</p>
+    </div>
+  \`
+})
+export class StudentComponent {
+  @Input() name = '';
+  @Input() marks = 0;
+  showResult() { alert(this.name + ' ke marks: ' + this.marks); }
+}`,
+["{{ }} aur [ ] aur ( ) me confuse hona — dikhana {{}}, property [ ], event ( ).",
+"Standalone component ko imports me add karna bhoolna.",
+"*ngIf/*ngFor ke liye CommonModule import na karna (purane version me)."],
+["Component ke hisse batao: selector, template, class.",
+"Interpolation, property binding, event binding me fark?",
+"@Input aur @Output kya karte hain?"]),
+
+"Angular|Services & dependency injection":G("Service matlab wo class jisme data/API ka kaam rehta hai, component sirf dikhata hai. @Injectable service ko Angular khud bana kar component ko de deta hai — yahi DI hai, Spring jaisa hi.",
+"API call har component me likhne ki jagah ek service me — ek jagah badlao, sab jagah sudhra. Test bhi aasan.",
+`# Service banana:
+ng generate service student
+# HTTP ke liye app config me provideHttpClient() lagao`,
+["ng generate service se service banao, @Injectable({providedIn: 'root'}) rakho.",
+"HttpClient inject karo constructor me.",
+"Service me method banao jo Observable return kare.",
+"Component me service inject karke subscribe karo.",
+"subscribe me error handling zaroor rakho."],
+`// student.service.ts
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class StudentService {
+  private api = 'http://localhost:8080/api/students';
+  constructor(private http: HttpClient) {}
+
+  getStudents(): Observable<any[]> {
+    return this.http.get<any[]>(this.api);
+  }
+}
+
+// component me:
+// constructor(private studentService: StudentService) {}
+// ngOnInit() {
+//   this.studentService.getStudents().subscribe({
+//     next: data => this.students = data,
+//     error: err => console.error('API fail', err)
+//   });
+// }`,
+["API call component me seedha likhna — service me rakho.",
+"subscribe me error na pakadna — chup-chaap fail hota hai.",
+"Observable ko subscribe hi na karna — call jayegi hi nahi."],
+["Service kyun banate hain, component me kyun nahi?",
+"providedIn: 'root' matlab kya?",
+"Observable aur Promise me fark?"]),
+};
+
+function genericGuide(t){
+  const skillSetup={
+    "Java":"// Koi dependency nahi. JDK 17/21 + koi IDE (IntelliJ/Eclipse) kaafi hai.\n// Check: java -version",
+    "Spring Boot":"<!-- pom.xml me zaroori starter dependency daalo -->\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-web</artifactId>\n</dependency>",
+    "Spring Security":"<!-- pom.xml -->\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-security</artifactId>\n</dependency>",
+    "Hibernate / JPA":"<!-- pom.xml -->\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-data-jpa</artifactId>\n</dependency>",
+    "React":"# Vite se project:\nnpm create vite@latest my-app -- --template react\ncd my-app && npm install && npm run dev",
+    "Angular":"# Angular CLI:\nng new my-app\ncd my-app && ng serve",
+    "JavaScript / TypeScript":"# Node.js install karo, phir:\nnode --version\n# TypeScript ke liye: npm install -g typescript",
+    "SQL":"-- MySQL ya PostgreSQL local me chalao, ya sqlbolt.com par practice karo",
+    "Git & GitHub":"git --version\n# GitHub account: github.com/Dipanshup66",
+    "Docker":"docker --version\n# Docker Desktop chalu rakho",
+    "Microservices":"<!-- Spring Cloud ki dependency pom.xml me -->\n<!-- Har service ek alag Spring Boot application hai -->",
+    "REST APIs":"# Postman install karo API test karne ke liye\n# Backend: spring-boot-starter-web"
+  };
+  return G(
+    t.name+" — "+t.skill+" ka ek zaroori hissa hai. Ise chhote hisso me todo: pehle samjho ye hai kya, phir ek chhota example khud likho, phir asal project jaisi jagah use karo. Neeche ke step usi order me hain.",
+    "Interview me bhi poochha jata hai aur asal kaam me bhi aata hai. Sirf padhne se nahi, haath se code likhne se pakka hota hai.",
+    skillSetup[t.skill]||"// Apne project ka normal setup rakho, alag se kuch nahi chahiye.",
+    ["Pehle bina code ke samjho: "+t.name+" kis samasya ko hal karta hai? Apne shabdon me 2 line likho (notes me).",
+     "Ek sabse chhota example banao — sirf yahi topic, aur kuch nahi. Chalao, output dekho.",
+     "Example ko jaan-boojh kar todo: galat value do, dekho kya error aata hai. Error samajhna hi seekhna hai.",
+     "Ab ise apne project jaisi jagah lagao — jaise Student/Order wale example me.",
+     "Quiz do. 60% se kam aaye to wapas step 2 par jao, revision date set karo."],
+    "// "+t.name+" ka apna chhota example yahan likho\n// 1. Pehle sabse simple case\n// 2. Phir ek galat case (error dekho)\n// 3. Phir asal jaisa case\n// Chalao, output note karo, phir assessment me confidence badhao.",
+    ["Sirf video dekhna, code khud na likhna — haath nahi chalega to yaad nahi rahega.",
+     "Ek saath poora topic khatam karne ki koshish — chhota hissa pakka karo, phir aage.",
+     "Error dekh kar ghabrana — error ka pehla line padho, wahi batata hai gadbad kahan hai."],
+    [t.name+" kya hai, ek real example ke saath samjhao.",
+     "Isme sabse aam galti kya hoti hai?",
+     "Tumne ise asal project me kahan use kiya ya kahan use karoge?"]);
+}
+function guideFor(t){return GUIDES[t.skill+"|"+t.name]||genericGuide(t);}
+function guideHtml(t){
+  const g=guideFor(t);
+  const subs=S.topics.filter(x=>x.parent===t.id);
+  const parent=t.parent?S.topics.find(x=>x.id===t.parent):null;
+  const li=arr=>`<ul class="guide-list">${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  const ol=arr=>`<ol class="guide-list">${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+  return `<div class="card guide" style="margin-top:16px">
+    <div class="row spread" style="flex-wrap:wrap;gap:10px">
+      <div><h3>Guide — Kaise karein</h3><p class="hint" style="margin-bottom:0">${esc(t.skill)}${parent?" · "+esc(parent.name):""} · ${esc(t.name)} — naya aadmi bhi yahan se shuru karke kar sakta hai.</p></div>
+      <span class="tag">${GUIDES[t.skill+"|"+t.name]?"Detailed guide":"Step-by-step guide"}</span>
+    </div>
+    ${subs.length?`<div class="guide-sec"><h4>Is topic ke hisse (sub-topics)</h4><div class="row" style="flex-wrap:wrap">${subs.map(s=>`<button class="btn ghost sm" onclick="location.hash='topic/${s.id}'">${esc(s.name)} →</button>`).join("")}</div></div>`:""}
+    <div class="guide-sec"><h4>1. Ye hai kya</h4><p>${esc(g.what)}</p></div>
+    <div class="guide-sec"><h4>2. Kab / kyun use hota hai</h4><p>${esc(g.why)}</p></div>
+    <div class="guide-sec"><h4>3. Setup / Dependency</h4>${codeBlock("Setup",g.setup)}</div>
+    <div class="guide-sec"><h4>4. Step-by-step kaise karein</h4>${ol(g.steps)}</div>
+    <div class="guide-sec"><h4>5. Code example</h4>${codeBlock(t.name+" — example",g.code)}</div>
+    <div class="guide-sec"><h4>6. Common galti</h4>${li(g.mistakes)}</div>
+    <div class="guide-sec"><h4>7. Interview me kya poochhenge</h4>${li(g.interview)}</div>
+    <div class="row" style="flex-wrap:wrap;margin-top:14px">
+      <button class="btn ghost sm" onclick="startQuizFor('${esc(t.name)}')">Is topic ka quiz do</button>
+      <button class="btn ghost sm" onclick="markStudiedToday('${t.id}')">Guide padh liya — aaj padha ✓</button>
+    </div>
+  </div>`;
+}
+
 /* Topic detail */
 PAGES.topic=function(){
   const t=S.topics.find(x=>x.id===routeArg);
@@ -580,7 +2186,8 @@ PAGES.topic=function(){
       ${S.quizScores.filter(q=>q.topic===t.name).length?S.quizScores.filter(q=>q.topic===t.name).slice(0,5).map(q=>`<div class="list-item"><div class="li-main"><b>${q.score}%</b><span>${fmtDate(q.date)}</span></div><span class="tag ${q.score<60?"red":"green"}">${q.score<60?"Weak":"Achha"}</span></div>`).join(""):emptyState("?","Abhi is topic ka quiz nahi diya.")}
       </div>
     </div>
-  </div>`;
+  </div>
+  ${guideHtml(t)}`;
 };
 function previewScore(){
   const g=k=>+$("t_"+k).value;
